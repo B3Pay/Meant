@@ -30,7 +30,7 @@ profile carries its own ABI and EIP-712 types. Meant is a B3Pay project.
   canisters. What the guard uses is stable within v0: EIP-712 messages and their consent text, what a request grants,
   the `fixed` pin, and the EIP-712 packs and contract profiles. ABI calls, the `erc20` pack and the ERC-7730 export
   are experimental. Breaking changes are expected before v1, each with a decision and a changelog entry.
-- **0.8.0 is on npm** (2026-11-02), published from this repository with provenance (`docs/releasing.md`).
+- **0.9.0 is on npm** (2026-11-29), published from this repository with provenance (`docs/releasing.md`).
 - **Put it in front of an agent's EVM key:** [`examples/evm-signing-check`](examples/evm-signing-check) is a
   signing check a wallet can copy, on `@meantjs/consent` and `@meantjs/profile` 0.8.0. It replays 16 x402 and Permit2
   requests on a local EVM that runs Base Sepolia's USDC, Permit2 and x402 code: the bare key signs all 11 bad ones,
