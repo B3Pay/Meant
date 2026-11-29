@@ -58,25 +58,29 @@
     <tr><th>Package</th><th>Version</th><th>Depends on (exact pins)</th><th>Runs on</th></tr>
   </thead>
   <tbody>
-    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/resolver"><code>@meantjs/profile</code></a></td><td>0.8.0</td><td><code>@meantjs/cli</code> 0.5.0, <code>ajv</code> 8.18.0</td><td>Node 22 or later for the main entry and the CLI; <code>/browser</code> in a browser bundle; <code>/address</code> and <code>/evm</code> anywhere, with no dependency</td></tr>
-    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/format"><code>@meantjs/format</code></a></td><td>0.8.0</td><td>none</td><td>Node 22 or later and browsers</td></tr>
-    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/consent"><code>@meantjs/consent</code></a></td><td>0.8.0</td><td><code>@meantjs/schema</code> 0.6.0, <code>@meantjs/format</code> 0.8.0, <code>@meantjs/profile</code> 0.8.0</td><td>Node 22 or later and browsers, <code>/terms</code> and <code>/guard</code> included; <code>/sns</code> is Node only (it hashes with <code>node:crypto</code>)</td></tr>
-    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/tools"><code>@meantjs/tools</code></a></td><td>0.8.0</td><td><code>@meantjs/format</code> 0.8.0</td><td>Node 22 or later and browsers</td></tr>
-    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/reconcile"><code>@meantjs/reconcile</code></a></td><td>0.8.0</td><td><code>@meantjs/format</code> 0.8.0</td><td>Node 22 or later and browsers</td></tr>
+    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/resolver"><code>@meantjs/profile</code></a></td><td>0.9.0</td><td><code>@meantjs/cli</code> 0.5.0, <code>ajv</code> 8.18.0</td><td>Node 22 or later for the main entry and the CLI; <code>/browser</code> in a browser bundle; <code>/address</code> and <code>/evm</code> anywhere, with no dependency</td></tr>
+    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/format"><code>@meantjs/format</code></a></td><td>0.9.0</td><td>none</td><td>Node 22 or later and browsers</td></tr>
+    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/consent"><code>@meantjs/consent</code></a></td><td>0.9.0</td><td><code>@meantjs/schema</code> 0.6.0, <code>@meantjs/format</code> 0.9.0, <code>@meantjs/profile</code> 0.9.0</td><td>Node 22 or later and browsers, <code>/terms</code> and <code>/guard</code> included; <code>/sns</code> is Node only (it hashes with <code>node:crypto</code>)</td></tr>
+    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/tools"><code>@meantjs/tools</code></a></td><td>0.9.0</td><td><code>@meantjs/format</code> 0.9.0</td><td>Node 22 or later and browsers</td></tr>
+    <tr><td><a href="https://github.com/B3Pay/Meant/tree/main/profile/packages/reconcile"><code>@meantjs/reconcile</code></a></td><td>0.9.0</td><td><code>@meantjs/format</code> 0.9.0</td><td>Node 22 or later and browsers</td></tr>
   </tbody>
 </table></div>
 
 <p>Each name links to its source under <code>profile/packages/</code>; <code>@meantjs/profile</code> is <code>packages/resolver</code>.</p>
 
 <p>
-  <span class="claim fact">fact</span> 0.8.0 was published to npm on 2026-11-02, all five under <code>latest</code> and each with signed
-  provenance (the npm registry, read 2026-11-02). It moves to the compiler's new names (D-063):
+  <span class="claim fact">fact</span> 0.9.0 was published to npm on 2026-11-29, all five under <code>latest</code> and each with signed
+  provenance (the npm registry, read 2026-11-29). It leads with EVM (D-065): EIP-712 messages and their consent text,
+  <code>effect.grant</code>, <code>fixed</code>, the EIP-712 packs and <code>@meantjs/consent/terms</code> and
+  <code>/guard</code> are stable within v0, and the seven EIP-712 packs and contract profiles have new
+  <code>profile_id</code>s. <code>generateConsent</code> takes <code>names</code> (D-045), and the command is
+  <code>meant-profile</code> (D-064). 0.8.0 (2026-11-02) moved to the compiler's new names (D-063):
   <code>@meantjs/profile</code> depends on <code>@meantjs/cli</code> 0.5.0 instead of <code>@candid-core/cli</code>
   0.4.0, and <code>@meantjs/consent</code> on <code>@meantjs/schema</code> 0.6.0 instead of
   <code>@candid-core/schema</code> 0.5.0, so installing the five installs nothing from <code>@candid-core</code>.
   Nothing the packages read, write or generate changes. <code>@meantjs/format</code>, <code>@meantjs/tools</code> and
-  <code>@meantjs/reconcile</code> did not change in 0.8.0: their changelogs say "No changes in this package", and only
-  their versions moved. Each package's <code>CHANGELOG.md</code> lists what changed; 0.7.0 (2026-11-01) added the text
+  <code>@meantjs/reconcile</code> did not change in 0.8.0, and in 0.9.0 only their READMEs, descriptions and keywords
+  changed. Each package's <code>CHANGELOG.md</code> lists what changed; 0.7.0 (2026-11-01) added the text
   of a canister's <code>get_api_doc</code> query, which DFINITY's ICP MCP connector reads before it calls a canister
   (spec §8.2, D-060), and <code>@meantjs/consent/guard</code>, which puts terms the user confirmed in front of an EVM
   signer (D-062), 0.6.0 (2026-11-01) x402's usage-based payment, x402's other networks and USDC's permit (spec §15.9,
