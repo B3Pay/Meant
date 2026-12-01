@@ -51,11 +51,18 @@ To show what a request grants, or to check it where no key is involved:
 import { eip712Consent } from "@meantjs/consent/evm";
 
 const tokens = { [wallet.tokens.USDC.address]: { decimals: 6, symbol: "USDC" } }; // the wallet's tokens, by address
-const consent = eip712Consent({ resolved, typedData, chainId, tokens });
+const refs = { "query:decimals": 6, "query:symbol": "USDC" }; // the verifying contract's own token
+const consent = eip712Consent({ resolved, typedData, chainId, tokens, refs });
 gate.read(); // after the owner confirmed the terms; check throws E_TERMS_ORDER without it
 gate.check(consent.grant, { ...wallet, now }, consent.digest); // { fits, reasons }
 ```
 
-`resolved` is one resolved form. `tokens` is needed when a message names its token in a member, as Permit2's do;
-an amount in a token not listed is `E_REF_UNRESOLVED`. The result carries the consent text, the `grant` and the
+`resolved` is one resolved form. A message names its amount's token one of two ways, and each needs its own input,
+or `eip712Consent` throws `E_REF_UNRESOLVED`:
+
+- `tokens`, keyed by address, for a token a member names, as Permit2's messages do (`details.token`).
+- `refs`, for the verifying contract's own token, as EIP-2612 and EIP-3009 messages do (`query:decimals`,
+  `query:symbol`): pass them only when the verifying contract is that token in `wallet.tokens`.
+
+`guardSigner` builds both from the wallet for you. The result carries the consent text, the `grant` and the
 `digest`.

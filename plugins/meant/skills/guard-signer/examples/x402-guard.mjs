@@ -84,8 +84,17 @@ try {
 }
 
 // A fresh task needs fresh terms: these terms covered the request above (the first one checked).
+// New terms need the owner's yes again: an earlier approval never confirms them.
 const gate2 = termsGate();
-gate2.confirm(gate2.propose(readTerms({ token: "USDC", to: "Weather API", max_amount: "0.05", expires_by: "1 day" }, { ...wallet, now: nowNs() })));
+const shown2 = gate2.propose(
+  readTerms({ token: "USDC", to: "Weather API", max_amount: "0.05", expires_by: "1 day" }, { ...wallet, now: nowNs() }),
+);
+console.log("Terms to confirm:", shown2);
+if (!(await askOwner(shown2))) {
+  gate2.reject();
+  process.exit(1);
+}
+gate2.confirm(shown2);
 const signer2 = guardSigner(account, { gate: gate2, wallet, chainId: CHAIN_ID, forms });
 try {
   const signature = await signer2.signTypedData(request("10000")); // 0.01 USDC: fits
