@@ -18,10 +18,11 @@ release names the exact package versions it was checked against.
 
 ## What it runs, sends and fetches
 
-Nothing by itself. The plugin has no hooks, no MCP server and no executables: it is instructions and one
-example script. When you ask Claude to integrate Meant, Claude may run `npm install` for the pinned packages
-and `node` on code in your project, as it would for any library. The example script signs with a key it
-generates on the spot and sends nothing on chain or over the network.
+Nothing by itself. The plugin has no hooks, no MCP server, no executables and no script files: it is
+instructions in Markdown, with one example script written out as text. When you ask Claude to integrate Meant,
+Claude may run `npm install` for the pinned packages and `node` on code in your project, as it would for any
+library. The example script signs with a key it generates on the spot and sends nothing on chain or over the
+network.
 
 ## Install
 

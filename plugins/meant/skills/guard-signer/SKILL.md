@@ -89,7 +89,7 @@ pre-1.0 and any minor may break: if the project has another version installed, r
    }
    ```
    Return the reasons to the agent and the owner. New terms mean a new `termsGate()`.
-8. **Prove it.** Add a test, or run `examples/x402-guard.mjs` adapted to the project, that shows both
+8. **Prove it.** Add a test, or run the script in `examples/x402-guard.md` adapted to the project, that shows both
    outcomes: a request over the terms is refused with `E_GUARD_REFUSED`, and one within them is signed.
    Report the actual output. Do not claim the guard works from reading the code.
 
@@ -106,5 +106,5 @@ pre-1.0 and any minor may break: if the project has another version installed, r
 ## More
 
 - `references/api.md`: terms fields, error codes, shipped packs, and checking a request without a signer.
-- `examples/x402-guard.mjs`: a complete offline run of refuse-then-sign.
+- `examples/x402-guard.md`: a complete offline run of refuse-then-sign, as a script to save and run.
 - Docs: https://b3pay.net/docs/meant/quickstart-evm.html

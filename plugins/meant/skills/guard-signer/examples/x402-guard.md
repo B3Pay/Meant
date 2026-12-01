@@ -1,3 +1,33 @@
+# Example: refuse, then sign, behind the guard
+
+A complete offline run of Meant's terms guard in front of an EVM signer: a request over the owner's terms is
+refused with `E_GUARD_REFUSED`, and one within them is signed. Nothing is sent on chain or over the network; the
+key is generated on the spot.
+
+The script is kept here as text. To run it, save the code block below as `x402-guard.mjs` in a scratch directory
+outside the plugin, then:
+
+```sh
+npm init -y
+npm install --save-exact @meantjs/profile@0.9.0 @meantjs/consent@0.9.0 viem
+node x402-guard.mjs                          # exit 0
+MEANT_DEMO_CONFIRM=no node x402-guard.mjs    # the owner says no: exit 1, nothing signed
+```
+
+Expected output of the first run (the terms' end date and the signature differ):
+
+```text
+Terms to confirm: Weather API (0x209693Bc6afc0C5328bA36FaF03C514EF312287C) may be sent at most 0.05 USDC, until the end of 2 December 2026 (UTC).
+Refused: E_GUARD_REFUSED [ 'the request allows 25 USDC, the terms say at most 0.05 USDC' ]
+Terms to confirm: Weather API (0x209693Bc6afc0C5328bA36FaF03C514EF312287C) may be sent at most 0.05 USDC, until the end of 2 December 2026 (UTC).
+Signed 0.01 USDC: 0x…
+```
+
+When adapting it, keep `askOwner` a screen the agent cannot drive: the model never confirms terms.
+
+## `x402-guard.mjs`
+
+```js
 // Guard an AI agent's EVM signer with Meant: the key signs only an EIP-712 request that fits
 // the terms the owner confirmed. Runs offline (nothing is sent on chain).
 //
@@ -109,3 +139,4 @@ try {
 async function askOwner(text) {
   return process.env.MEANT_DEMO_CONFIRM !== "no";
 }
+```
