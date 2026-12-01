@@ -1,0 +1,15 @@
+{
+  "name": "b3pay",
+  "description": "Plugins from B3Pay: Meant, the meaning layer for contract calls and signing requests.",
+  "owner": {
+    "name": "B3Pay",
+    "email": "info@b3pay.net"
+  },
+  "plugins": [
+    {
+      "name": "meant",
+      "source": "./plugins/meant",
+      "description": "Put a terms guard in front of an AI agent's EVM signer with Meant."
+    }
+  ]
+}
