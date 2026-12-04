@@ -15,7 +15,7 @@
     "@meantjs/consent": "0.8.0",
     "@meantjs/profile": "0.8.0",
     "@x402/evm": "2.30.0",
-    "viem": "2.57.4"
+    "viem": "2.58.10"
   },
   "scripts": {
     "fetch": "node scripts/fetch-code.mjs",
