@@ -192,6 +192,55 @@ Checked off chain with viem 2.57.4 and `@x402/evm` 2.28.0: x402's own client, gi
 signs 0.015 USDC to the payee by EIP-3009 and by Permit2 under terms of 0.02, and the EIP-3009 signature verifies;
 it refuses 0.03 USDC, another payee, and a domain named "USD Coin" on Base Sepolia, whose USDC signs as "USDC".
 
+## Standing terms and the guarded account (`src/policy.mjs`, `@meantjs/consent/policy`; `guardAccount`)
+
+D-067. Terms from `termsGate` cover one request. An agent that pays an x402 API all day needs terms the owner confirms
+once: **standing terms**. The owner writes them, never the agent. `readPolicy` reads them, `policyText` shows them,
+and `confirmPolicy` freezes them once the owner has confirmed that exact text. Each amount, address and end is read
+exactly as `readTerms` reads it, so nothing is guessed or rounded.
+
+```js
+import { guardAccount } from "@meantjs/consent/guard";
+import { confirmPolicy, memoryLedger, policyText, readPolicy } from "@meantjs/consent/policy";
+
+const wallet = { tokens: { USDC: { address: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", decimals: 6 } }, apps: { "Weather API": "0x5037546753d64F77A6fA95B6f85659B6a4A7F6FD" } };
+const draft = readPolicy({
+  chain_id: 84532,
+  tokens: { USDC: { max_per_request: "0.05", budget: "1", per: "1 day" } },
+  pay_to: ["Weather API"], // who may be paid directly; `spenders` lists who may get an allowance
+  expires_by: "30 days",
+}, { ...wallet, now: BigInt(Date.now()) * 1_000_000n });
+policyText(draft); // shown to the owner on the wallet's own screen
+const policy = confirmPolicy(draft); // after the owner confirmed that text
+
+const account = guardAccount(privateKeyToAccount(key), { policy, wallet, forms, ledger: memoryLedger() });
+new ExactEvmScheme(account); // or createWalletClient({ account, ... })
+```
+
+`guardAccount` returns a viem `LocalAccount` (`type: "local"`). Its `signTypedData` signs only an EIP-712 request that
+one of `forms` reads, on the policy's chain, whose grant fits the policy, counting what was already signed in each
+budget's window in `ledger`. Requests are checked one at a time inside `ledger.lock`, so two at once cannot both spend the last of a
+budget, even from two guards that share the ledger. The same request signed again by the same account (a retry) counts once; each entry records the signer, since a Permit2 digest does not name its owner. A refusal is a `GuardError` whose `violations` give one
+code per broken rule, with the rule in words:
+
+| Code | When |
+|---|---|
+| `WRONG_CHAIN` | The request's domain names another chain. |
+| `UNKNOWN_REQUEST` | No profile in `forms` reads it: an unknown message or `primaryType`, a look-alike contract, a pin that does not hold (`E_GUARD_UNKNOWN`). |
+| `AMBIGUOUS_REQUEST` | The profiles that read it disagree on what it grants (`E_GUARD_UNKNOWN`). |
+| `NO_GRANT` | It grants nothing a profile describes. |
+| `WRONG_TOKEN`, `WRONG_PAYEE`, `WRONG_SPENDER` | Its token, payee or spender is not one the policy names. |
+| `UNLIMITED`, `OVER_REQUEST_CAP` | It allows an unlimited amount, or more than the most per request. |
+| `OVER_BUDGET` | With what was signed in the window, it allows more than the budget. |
+| `POLICY_EXPIRED`, `OUTLIVES_POLICY` | The policy has ended, or the permission lasts longer than it (or never ends). |
+| `NOT_TYPED_DATA` | `signMessage`, `signTransaction` or `signAuthorization` was called (`E_GUARD_WITHHELD`). |
+
+The other refusals are `E_GUARD_REFUSED`. `memoryLedger()` is lost when the process ends. A wallet that restarts or
+runs in several processes passes its own `{ entries(), add(entry), lock(task) }`, kept where two writers are safe; `lock` runs the
+budget check and the record as one step (a database transaction, say).
+`examples/x402-base-sepolia` pays a real x402 API (`@x402/express` and `@x402/fetch` 2.33.0) this way. It also has a
+file ledger.
+
 ## SNS proposal validators (`src/sns.mjs`)
 
 The governance counterpart of ICRC-21. An SNS proposal that executes a generic nervous system function calls a dapp method with a payload. Apart from the proposer's own title and summary, the only description of that payload governance shows is the text the dapp's validator method returns. `snsValidatorRendering` is that validator, generated from the profile. Proposal for the spec text: `docs/proposals/w4-sns-validator-rendering.md`.

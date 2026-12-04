@@ -2,6 +2,18 @@
 
 The five Meant profile library packages (`@meantjs/profile`, `/format`, `/consent`, `/tools`, `/reconcile`) release together under one version and pin each other exactly; a version appears here even when this package did not change. Release steps: `docs/releasing.md` in the repository.
 
+## 0.10.0 — 2026-12-04
+
+- Standing terms (D-067): `@meantjs/consent/policy`, a new subpath: `readPolicy`, `policyText`, `confirmPolicy`,
+  `checkPolicy`, `policyToken`, `memoryLedger` and `VIOLATIONS`. The owner confirms once the chain, the tokens with a
+  most per request and an optional budget over a rolling window, who may be paid, who may spend, and the end.
+- `guardAccount(account, { policy, wallet, forms, ledger, now })` in `@meantjs/consent/guard`: a viem `LocalAccount`
+  that signs any number of EIP-712 requests that fit the standing terms, counting each budget in the ledger, one
+  request at a time under the ledger's `lock`, so guards that share a ledger cannot overspend it. `signMessage`, `signTransaction` and `signAuthorization` throw the new `E_GUARD_WITHHELD`.
+- `GuardError` gains `violations`: one `{ code, message }` per broken rule. `guardAccount` sets them on every
+  refusal; `guardSigner` sets them when no profile reads a request (`UNKNOWN_REQUEST`) or the profiles disagree
+  (`AMBIGUOUS_REQUEST`), and otherwise leaves them empty. Its messages and reasons are unchanged.
+
 ## 0.9.0 — 2026-11-27
 
 - README, description and keywords lead with EVM signing: `eip712Consent`, `./terms` and `./guard` are stable within

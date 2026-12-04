@@ -47,6 +47,7 @@ const BROWSER = [
   ["@meantjs/consent/erc7730", []],
   ["@meantjs/consent/terms", []],
   ["@meantjs/consent/guard", []],
+  ["@meantjs/consent/policy", []],
   ["@meantjs/tools", []],
   ["@meantjs/reconcile", []],
 ];

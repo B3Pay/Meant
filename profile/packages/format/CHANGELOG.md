@@ -2,6 +2,10 @@
 
 The five Meant profile library packages (`@meantjs/profile`, `/format`, `/consent`, `/tools`, `/reconcile`) release together under one version and pin each other exactly; a version appears here even when this package did not change. Release steps: `docs/releasing.md` in the repository.
 
+## 0.10.0 — 2026-12-04
+
+No changes in this package.
+
 ## 0.9.0 — 2026-11-27
 
 - README, description and keywords name EVM integers first (D-065). No code change.
