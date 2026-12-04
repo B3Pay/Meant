@@ -48,7 +48,9 @@ export async function callPaidApi({ baseUrl, account, paths }) {
 export function describe(r) {
   if (r.outcome === "paid") return `PAID     ${r.path}: ${r.status}, ${r.settlement?.transaction ? `settled in ${r.settlement.transaction}` : "verified by the local facilitator, nothing settled"}`;
   if (r.outcome === "refused") return `REFUSED  ${r.path}: ${r.violations.map((v) => `${v.code} (${v.message})`).join("; ")}`;
-  return `FAILED   ${r.path}: ${r.status ?? ""} ${r.error ?? JSON.stringify(r.body)}`;
+  // A payment signed and verified can still fail to settle: the facilitator says why in its PAYMENT-RESPONSE header.
+  const why = r.settlement?.errorReason ? `settlement failed: ${r.settlement.errorReason}${r.settlement.errorMessage ? ` (${r.settlement.errorMessage.split("\n")[0]})` : ""}` : null;
+  return `FAILED   ${r.path}: ${r.status ?? ""} ${r.error ?? why ?? JSON.stringify(r.body)}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

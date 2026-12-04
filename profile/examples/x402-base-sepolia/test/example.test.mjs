@@ -55,3 +55,9 @@ test("the daily budget holds across calls: the 21st 0.01 payment in a day is ref
   assert.equal(results.filter((r) => r.outcome === "paid").length, 20);
   assert.deepEqual(results[20].violations.map((v) => v.code), ["OVER_BUDGET"]);
 });
+
+test("a payment that was verified but did not settle says why", async () => {
+  const { describe } = await import("../src/agent.mjs");
+  const line = describe({ path: "/weather", outcome: "failed", status: 402, body: {}, settlement: { success: false, errorReason: "invalid_exact_evm_transaction_failed", errorMessage: "Execution reverted with reason: gas required exceeds allowance (27916).\n\nRequest Arguments: ..." } });
+  assert.equal(line, "FAILED   /weather: 402 settlement failed: invalid_exact_evm_transaction_failed (Execution reverted with reason: gas required exceeds allowance (27916).)");
+});
