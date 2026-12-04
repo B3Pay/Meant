@@ -126,8 +126,8 @@ This is a signature, not a transaction: whoever holds it can submit it.
 </pre>
 
 <p>
-  <claim>fact</claim> Observed with <code>@meantjs/profile</code> and <code>@meantjs/consent</code> 0.9.0 from npm on
-  Node 22.23.5, on 2026-11-29 (0.8.0 printed the same on 2026-11-27). The real request fits, so it needs no second yes. The one that asks for 25 USDC does
+  <claim>fact</claim> Observed with <code>@meantjs/profile</code> and <code>@meantjs/consent</code> 0.10.0 from npm on
+  Node 22.23.5, on 2026-12-04 (0.9.0 printed the same on 2026-11-29, and 0.8.0 on 2026-11-27). The real request fits, so it needs no second yes. The one that asks for 25 USDC does
   not, and the reason says why in words the agent can pass on; the agent then asks the person for new terms. The same
   request in the fields form, as a wallet would show it:
 </p>
@@ -204,6 +204,57 @@ E_GUARD_REFUSED the request does not fit the confirmed terms: the request allows
   is a copyable version of this check: it replays 16 x402 and Permit2 requests on a local EVM that runs Base Sepolia's
   USDC, Permit2 and x402 code, and <claim>fact</claim> the bare key signs all 11 bad ones while the check signs none of
   them and all 4 real ones (<a href="https://github.com/B3Pay/Meant/blob/main/profile/examples/evm-signing-check/results.md">its run</a>).
+</p>
+
+<h2>An agent that pays all day: standing terms</h2>
+
+<p>
+  Terms from <code>termsGate</code> cover one request. An agent that pays an x402 API many times a day needs standing
+  terms instead (since 0.10.0, D-067): the owner confirms once the chain, the tokens, each with a most per request
+  and an optional budget over a rolling window, who may be paid, who may spend, and an end. <code>guardAccount</code>
+  returns a viem <code>LocalAccount</code> that signs any number of EIP-712 requests that fit them, counting each
+  budget in a ledger, and refuses the rest with one code per broken rule. With the same <code>wallet</code>,
+  <code>resolved</code>, <code>payment</code> and <code>key</code>:
+</p>
+
+<pre data-lang="js" data-unchecked="uses key from the viem block above; run as shown with viem 2.57.4">
+import { guardAccount } from "@meantjs/consent/guard";
+import { confirmPolicy, policyText, readPolicy } from "@meantjs/consent/policy";
+
+// Standing terms: the owner confirms them once, on the wallet's own screen, for any number of payments.
+const policy = confirmPolicy(readPolicy({
+  chain_id: 84532,
+  tokens: { USDC: { max_per_request: "0.05", budget: "0.20", per: "1 day" } },
+  pay_to: ["Weather API"],
+  expires_by: "30 days",
+}, wallet));
+console.log(policyText(policy));
+
+// A viem LocalAccount: the agent, x402's client or a viem wallet client gets it in place of the key.
+const account = guardAccount(key, { policy, wallet, forms: [resolved], now: () => wallet.now });
+console.log((await account.signTypedData(payment("10000"))).length); // signed: 0.01 USDC fits
+for (const ask of [() => account.signTypedData(payment("25000000")), () => account.signMessage({ message: "log in" })]) {
+  await ask().catch((error) => console.log(error.code, error.violations.map((v) => v.code)));
+}
+</pre>
+
+<pre data-lang="text">
+On Base Sepolia (chain 84532), until the end of 29 March 2025 (UTC):
+- Weather API (0x209693Bc6afc0C5328bA36FaF03C514EF312287C) may be paid directly.
+- Nobody may be let spend tokens.
+- USDC: at most 0.05 USDC a request, and at most 0.2 USDC in any 1 day.
+132
+E_GUARD_REFUSED [ 'OVER_REQUEST_CAP', 'OVER_BUDGET' ]
+E_GUARD_WITHHELD [ 'NOT_TYPED_DATA' ]
+</pre>
+
+<p>
+  <claim>fact</claim> Observed with <code>@meantjs/profile</code> and <code>@meantjs/consent</code> 0.10.0 from npm and
+  viem 2.57.4 on Node 22.23.5, on 2026-12-04. <a href="https://github.com/B3Pay/Meant/tree/main/profile/examples/x402-base-sepolia">examples/x402-base-sepolia</a>
+  runs this with x402's own client and server: <code>npm run demo</code> offline, and <code>npm run live</code> on Base
+  Sepolia, where <claim>fact</claim> the payment that fit settled on 2026-12-04 in
+  <a href="https://sepolia.basescan.org/tx/0x064d3888fb3038a212611870a88b7674e1b52c66d7c6611eacdf4f74038d7cc1">0x064d3888…38d7cc1</a>
+  and the two that did not were refused before signing.
 </p>
 
 <h2>What this does not cover yet</h2>
