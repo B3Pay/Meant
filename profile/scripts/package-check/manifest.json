@@ -95,6 +95,7 @@
       "./erc7730",
       "./terms",
       "./guard",
+      "./policy",
       "./package.json"
     ],
     "files": [
@@ -120,6 +121,8 @@
       "src/index.mjs",
       "src/model.mjs",
       "src/paths.mjs",
+      "src/policy.d.mts",
+      "src/policy.mjs",
       "src/render.mjs",
       "src/resolved.mjs",
       "src/sha256.mjs",

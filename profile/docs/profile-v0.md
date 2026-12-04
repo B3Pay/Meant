@@ -231,6 +231,15 @@ the call's case for that tag. The other method tags (`idempotency`, `outcome`, `
   on when the user confirmed them, and no other. A request is named by what is signed or sent (an EIP-712 request by
   its digest), not by its grant: two requests can grant the same, as two Permit2 transfers that differ only in their
   nonce do, and each of them can be spent.
+- **Standing terms (D-067).** For an agent that makes many requests, the owner MAY confirm standing terms instead: a
+  chain, one or more tokens each with a most per request (never unlimited) and an optional budget over a rolling
+  window, who may be paid, who may spend, and an end. They are read and shown like confirmed terms, every value
+  exactly, and confirmed by the owner, never by the agent. A request whose grant fits them MAY be signed without a
+  second confirmation. It fits when: the terms have not ended; its token is one of theirs; it pays one they let be
+  paid, or lets spend one they let spend; its amount is limited, at most the token's most per request, and, with
+  every request signed under them in the window before it (each counted once per signing account, at the most it can move), at most the
+  budget; and it ends no later than the terms. A request is checked against what was signed before it, one at a
+  time. A request that does not fit is refused with each rule it breaks.
 
 **`idempotency` (`replay_same_payload`)**
 - **The stamp field** MUST carry a `timestamp` tag (`E_STAMP_UNTAGGED`).
@@ -535,7 +544,8 @@ node scripts/validate.mjs packs/icrc1.profile.json --resolved > fixtures/icrc1.r
    **Fact** ([ERC-7730](https://eips.ethereum.org/EIPS/eip-7730), Security Considerations): the same risk is named
    there as "parameter injection using legitimate, high-profile contract formats". `query:` refs on an EVM contract
    are `eth_call`s answered by one RPC node, as item 2's are by one replica.
-10. **Confirmed terms authorize in advance** (§5.3, D-056). Whoever confirms terms authorizes every request that fits
+10. **Confirmed terms authorize in advance** (§5.3, D-056; standing terms, D-067, authorize every request that fits
+    them until they end). Whoever confirms terms authorizes every request that fits
     them, so the confirmation MUST come from the user, on the wallet's own screen, never through a tool the agent can
     call. The terms MUST be shown exactly: the full address, the amount without rounding, and "unlimited" or "never
     ends" written out when the terms say so. **Fact** (observed 2026-10-29, the everyday-wording test of Meant's

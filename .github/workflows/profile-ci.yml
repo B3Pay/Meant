@@ -60,3 +60,8 @@ jobs:
       - run: npm ci
       - run: npm run types
       - run: npm run pack:check
+      - name: x402 example on Base Sepolia, offline (the live run is the manual npm run live)
+        working-directory: profile/examples/x402-base-sepolia
+        run: |
+          npm ci
+          npm test
