@@ -31,9 +31,10 @@ is 10<sup>8</sup> base units.
 
 A **profile** bound to a contract's interface writes the meaning down once, and from it come:
 
-- **A guard in front of an AI agent's EVM signer.** The person confirms a task's terms once, on
-  the wallet's own screen; the key then signs only an EIP-712 request a profile reads and whose
-  grant fits those [terms](https://b3pay.net/docs/meant/confirmed-terms.html). Profiles for x402,
+- **A guard in front of an AI agent's EVM signer.** The owner confirms standing terms once, on
+  the wallet's own screen: the chain, the tokens, who may be paid, the most per request, a budget
+  per hour or day, and an end. The agent gets a viem account that signs only EIP-712 requests that
+  fit, and refuses the rest before signing, each with a code and a reason. Profiles for x402,
   Permit2, EIP-2612, DAI's permit and USDC ship with it.
 - **Consent text.** For an EIP-712 signing request, matched by its type hash; experimental for EVM
   calls and ERC-7730 clear-signing files; ICRC-21 messages for any method on the Internet Computer.
@@ -48,38 +49,63 @@ A **profile** bound to a contract's interface writes the meaning down once, and 
 | --- | --- |
 | **1. Read** | An ABI and its EIP-712 types, or a `.did`, become a validated graph with an `interface_id`. |
 | **2. Describe** | A profile bound to that id says what each value means and what each call or signature grants. |
-| **3. Confirm** | The owner confirms a task's terms once. The model never does. |
+| **3. Confirm** | The owner confirms the terms once: for one task, or standing terms for an agent that pays all day. The model never does. |
 | **4. Guard** | The key signs only a request that fits those terms; consent text shows what it does. |
 
-## Quick start
+## The problem, and what the guard does
 
-**EVM signing.** Check an x402 payment against the terms the person confirmed:
+An agent that holds a key signs what it is handed. With [x402](https://www.x402.org/), the API
+names the price and the payee in its 402 answer, and the agent's client signs it: x402's own client
+caps a payment at $1 by default, and names no payee and no budget. A prompt injection, a bad tool
+result or a hostile API can ask for more, or for an unlimited token allowance, or for a "log in"
+message.
+
+Meant's guard sits between the agent and the key. It reads each EIP-712 request with a profile,
+works out what the signature grants (which token, how much, to whom, until when), and signs only
+when that fits the terms the owner confirmed. It runs before signing, so nothing a refused request
+asked for ever exists.
+
+## Quick start (EVM, 30 seconds)
 
 ```sh
-npm install --save-exact @meantjs/profile@0.9.0 @meantjs/consent@0.9.0
+npm install --save-exact @meantjs/profile@0.10.0 @meantjs/consent@0.10.0 viem
 ```
 
 ```js
+import { privateKeyToAccount } from "viem/accounts";
 import { createSchemaValidator, validateProfile } from "@meantjs/profile";
-import { eip712Consent } from "@meantjs/consent/evm";
-import { readTerms, termsGate } from "@meantjs/consent/terms";
-import usdc from "@meantjs/profile/packs/usdc-domain-usdc.profile.json" with { type: "json" };
+import { guardAccount } from "@meantjs/consent/guard";
+import { confirmPolicy, policyText, readPolicy } from "@meantjs/consent/policy";
 
-const { resolved } = await validateProfile(usdc, { validateSchema: await createSchemaValidator(), resolved: true });
-const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
-const wallet = {
-  tokens: { USDC: { address: USDC, decimals: 6 } },
-  apps: { "Weather API": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C" },
-  now: BigInt(Date.parse("2025-02-27T16:00:00Z")) * 1_000_000n,
-};
+// The profiles the guard reads requests with: USDC's own messages (x402's default) and x402's Permit2 payments.
+const validateSchema = await createSchemaValidator();
+const forms = await Promise.all(["usdc-domain-usdc", "permit2", "x402-exact-permit2"].map(async (name) => {
+  const { default: pack } = await import(`@meantjs/profile/packs/${name}.profile.json`, { with: { type: "json" } });
+  return (await validateProfile(pack, { validateSchema, resolved: true })).resolved;
+}));
 
-// The person confirms the task's terms once, on the wallet's own screen.
-const gate = termsGate();
-gate.confirm(gate.propose(readTerms({ token: "USDC", to: "Weather API", max_amount: "0.05", expires_by: "1 day" }, wallet)));
-gate.read();
+const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"; // Base Sepolia
+const wallet = { tokens: { USDC: { address: USDC, decimals: 6 } }, apps: { "Weather API": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C" } };
 
-// The API's 402 answer asks for 25 USDC instead of 0.01 (x402's EIP-3009 example, Base Sepolia).
-const typedData = {
+// The owner confirms standing terms once, on the wallet's own screen. The model never does.
+const policy = confirmPolicy(readPolicy({
+  chain_id: 84532,
+  tokens: { USDC: { max_per_request: "0.05", budget: "0.20", per: "1 day" } },
+  pay_to: ["Weather API"],
+  expires_by: "30 days",
+}, { ...wallet, now: BigInt(Date.now()) * 1_000_000n }));
+console.log(policyText(policy));
+
+// The agent gets this account instead of its key: a viem LocalAccount, and a signer for x402's client.
+const account = guardAccount(privateKeyToAccount(process.env.AGENT_PRIVATE_KEY), { policy, wallet, forms });
+```
+
+Hand `account` to x402's client (`new ExactEvmScheme(account)` from `@x402/evm`) or to a viem
+wallet client. A request that does not fit is refused before signing:
+
+```js
+// An API's 402 answer asks for 25 USDC instead of 0.01 (x402's EIP-3009 payment on Base Sepolia).
+await account.signTypedData({
   types: { TransferWithAuthorization: [
     { name: "from", type: "address" }, { name: "to", type: "address" }, { name: "value", type: "uint256" },
     { name: "validAfter", type: "uint256" }, { name: "validBefore", type: "uint256" }, { name: "nonce", type: "bytes32" },
@@ -87,18 +113,52 @@ const typedData = {
   primaryType: "TransferWithAuthorization",
   domain: { name: "USDC", version: "2", chainId: 84532, verifyingContract: USDC },
   message: {
-    from: "0x857b06519E91e3A54538791bDbb0E22373e36b66", to: "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
-    value: "25000000", validAfter: "1740672089", validBefore: "1740672154",
+    from: account.address, to: "0x209693Bc6afc0C5328bA36FaF03C514EF312287C", value: 25000000n,
+    validAfter: 0n, validBefore: BigInt(Math.floor(Date.now() / 1000) + 600),
     nonce: "0xf3746613c2d920b5fdabc0856f2aeb2d4f88ee6037b8cc5d04a71a4462f13480",
   },
-};
-const consent = eip712Consent({ resolved, typedData, chainId: 84532 });
-console.log(gate.check(consent.grant, wallet, consent.digest));
-// { fits: false, reasons: [ 'the request allows 25 USDC, the terms say at most 0.05 USDC' ] }
+}).catch((e) => console.log(e.code, e.violations));
+// E_GUARD_REFUSED [
+//   { code: 'OVER_REQUEST_CAP', message: 'the request allows 25 USDC, the standing terms allow at most 0.05 USDC a request' },
+//   { code: 'OVER_BUDGET', message: 'the request allows 25 USDC, and 0 USDC was signed in the last 1 day; the standing terms allow at most 0.2 USDC in any 1 day' }
+// ]
 ```
 
-`guardSigner` from `@meantjs/consent/guard` puts the same check inside a viem account or x402's
-client signer, so that the agent cannot sign anything else.
+The codes are `WRONG_CHAIN`, `UNKNOWN_REQUEST`, `AMBIGUOUS_REQUEST`, `NO_GRANT`, `WRONG_TOKEN`,
+`WRONG_PAYEE`, `WRONG_SPENDER`, `UNLIMITED`, `OVER_REQUEST_CAP`, `OVER_BUDGET`, `POLICY_EXPIRED`,
+`OUTLIVES_POLICY` and `NOT_TYPED_DATA` (`signMessage`, `signTransaction` and `signAuthorization`
+are withheld). [The consent package's README](profile/packages/consent/README.md) has the details,
+the ledger that keeps a budget across restarts, and `termsGate` for terms that cover one request.
+
+## An agent paying an x402 API on Base
+
+[`profile/examples/x402-base-sepolia/`](profile/examples/x402-base-sepolia/) runs x402's own client
+and server (2.33.0) with the agent's key behind the guard:
+
+```sh
+cd profile && npm ci && cd examples/x402-base-sepolia && npm ci
+npm run demo     # offline, no funds: the bare key pays 3 of 3; behind the guard 20 paid and 6 refused
+npm run live     # with a funded Base Sepolia test key in .env: settles the payment that fits
+```
+
+On 2026-12-04 the live run settled `/weather`, 0.01 USDC, on Base Sepolia in
+[`0x064d3888…38d7cc1`](https://sepolia.basescan.org/tx/0x064d3888fb3038a212611870a88b7674e1b52c66d7c6611eacdf4f74038d7cc1)
+(block 67416955), and refused a 0.10 USDC route (`OVER_REQUEST_CAP`) and a route that paid another
+address (`WRONG_PAYEE`) before signing.
+
+**What the guard prevents:** a payment over the per-request cap or the budget, to a payee or
+spender the owner did not name, in another token or on another chain, an unlimited allowance, a
+permission that outlives the terms, a request no profile reads (a look-alike contract, an unknown
+`primaryType`), and any non-EIP-712 signature.
+
+**What it does not prevent:** the guard runs in the agent's process, so it does not stop code
+that can read the key itself; keep the key in a separate signer process when that matters. A
+payment that fits the terms is paid even if the API then serves nothing useful. A budget counts
+what was signed, at the most each request can move, whether or not it settled. Several processes
+that share a budget need a ledger whose lock holds across them (a database transaction); the
+package ships one in memory, and the example a file.
+
+## Other quick starts
 
 **Values.** Read and show values exactly:
 
