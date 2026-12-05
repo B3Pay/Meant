@@ -158,8 +158,8 @@ This is a signature, not a transaction: whoever holds it can submit it.
 }</code></pre></div>
 
 <p>
-  <span class="claim fact">fact</span> Observed with <code>@meantjs/profile</code> and <code>@meantjs/consent</code> 0.9.0 from npm on
-  Node 22.23.5, on 2026-11-29 (0.8.0 printed the same on 2026-11-27). The real request fits, so it needs no second yes. The one that asks for 25 USDC does
+  <span class="claim fact">fact</span> Observed with <code>@meantjs/profile</code> and <code>@meantjs/consent</code> 0.10.0 from npm on
+  Node 22.23.5, on 2026-12-04 (0.9.0 printed the same on 2026-11-29, and 0.8.0 on 2026-11-27). The real request fits, so it needs no second yes. The one that asks for 25 USDC does
   not, and the reason says why in words the agent can pass on; the agent then asks the person for new terms. The same
   request in the fields form, as a wallet would show it:
 </p>
@@ -209,6 +209,53 @@ gate<span class="tok-punct">.</span><span class="tok-fn">confirm</span><span cla
   them and all 4 real ones (<a href="https://github.com/B3Pay/Meant/blob/main/profile/examples/evm-signing-check/results.md">its run</a>).
 </p>
 
+<h2 id="an-agent-that-pays-all-day-standing-terms">An agent that pays all day: standing terms<a class="heading-anchor" href="#an-agent-that-pays-all-day-standing-terms" aria-label="Link to An agent that pays all day: standing terms">#</a></h2>
+
+<p>
+  Terms from <code>termsGate</code> cover one request. An agent that pays an x402 API many times a day needs standing
+  terms instead (since 0.10.0, D-067): the owner confirms once the chain, the tokens, each with a most per request
+  and an optional budget over a rolling window, who may be paid, who may spend, and an end. <code>guardAccount</code>
+  returns a viem <code>LocalAccount</code> that signs any number of EIP-712 requests that fit them, counting each
+  budget in a ledger, and refuses the rest with one code per broken rule. With the same <code>wallet</code>,
+  <code>resolved</code>, <code>payment</code> and <code>key</code>:
+</p>
+
+<div class="code-block"><div class="code-head"><span class="code-lang">js</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="js" data-highlighted="true"><span class="tok-keyword">import</span> <span class="tok-punct">{</span> guardAccount <span class="tok-punct">}</span> <span class="tok-keyword">from</span> <span class="tok-string">"@meantjs/consent/guard"</span><span class="tok-punct">;</span>
+<span class="tok-keyword">import</span> <span class="tok-punct">{</span> confirmPolicy<span class="tok-punct">,</span> policyText<span class="tok-punct">,</span> readPolicy <span class="tok-punct">}</span> <span class="tok-keyword">from</span> <span class="tok-string">"@meantjs/consent/policy"</span><span class="tok-punct">;</span>
+
+<span class="tok-comment">// Standing terms: the owner confirms them once, on the wallet's own screen, for any number of payments.</span>
+<span class="tok-keyword">const</span> policy <span class="tok-punct">=</span> <span class="tok-fn">confirmPolicy</span><span class="tok-punct">(</span><span class="tok-fn">readPolicy</span><span class="tok-punct">(</span><span class="tok-punct">{</span>
+  chain_id<span class="tok-punct">:</span> <span class="tok-number">84532</span><span class="tok-punct">,</span>
+  tokens<span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-type">USDC</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> max_per_request<span class="tok-punct">:</span> <span class="tok-string">"0.05"</span><span class="tok-punct">,</span> budget<span class="tok-punct">:</span> <span class="tok-string">"0.20"</span><span class="tok-punct">,</span> per<span class="tok-punct">:</span> <span class="tok-string">"1 day"</span> <span class="tok-punct">}</span> <span class="tok-punct">}</span><span class="tok-punct">,</span>
+  pay_to<span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-string">"Weather API"</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+  expires_by<span class="tok-punct">:</span> <span class="tok-string">"30 days"</span><span class="tok-punct">,</span>
+<span class="tok-punct">}</span><span class="tok-punct">,</span> wallet<span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+console<span class="tok-punct">.</span><span class="tok-fn">log</span><span class="tok-punct">(</span><span class="tok-fn">policyText</span><span class="tok-punct">(</span>policy<span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+
+<span class="tok-comment">// A viem LocalAccount: the agent, x402's client or a viem wallet client gets it in place of the key.</span>
+<span class="tok-keyword">const</span> account <span class="tok-punct">=</span> <span class="tok-fn">guardAccount</span><span class="tok-punct">(</span>key<span class="tok-punct">,</span> <span class="tok-punct">{</span> policy<span class="tok-punct">,</span> wallet<span class="tok-punct">,</span> forms<span class="tok-punct">:</span> <span class="tok-punct">[</span>resolved<span class="tok-punct">]</span><span class="tok-punct">,</span> now<span class="tok-punct">:</span> <span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">=</span><span class="tok-punct">&gt;</span> wallet<span class="tok-punct">.</span>now <span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+console<span class="tok-punct">.</span><span class="tok-fn">log</span><span class="tok-punct">(</span><span class="tok-punct">(</span><span class="tok-keyword">await</span> account<span class="tok-punct">.</span><span class="tok-fn">signTypedData</span><span class="tok-punct">(</span><span class="tok-fn">payment</span><span class="tok-punct">(</span><span class="tok-string">"10000"</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">.</span>length<span class="tok-punct">)</span><span class="tok-punct">;</span> <span class="tok-comment">// signed: 0.01 USDC fits</span>
+<span class="tok-keyword">for</span> <span class="tok-punct">(</span><span class="tok-keyword">const</span> ask <span class="tok-keyword">of</span> <span class="tok-punct">[</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">=</span><span class="tok-punct">&gt;</span> account<span class="tok-punct">.</span><span class="tok-fn">signTypedData</span><span class="tok-punct">(</span><span class="tok-fn">payment</span><span class="tok-punct">(</span><span class="tok-string">"25000000"</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">=</span><span class="tok-punct">&gt;</span> account<span class="tok-punct">.</span><span class="tok-fn">signMessage</span><span class="tok-punct">(</span><span class="tok-punct">{</span> message<span class="tok-punct">:</span> <span class="tok-string">"log in"</span> <span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+  <span class="tok-keyword">await</span> <span class="tok-fn">ask</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-keyword">catch</span><span class="tok-punct">(</span><span class="tok-punct">(</span>error<span class="tok-punct">)</span> <span class="tok-punct">=</span><span class="tok-punct">&gt;</span> console<span class="tok-punct">.</span><span class="tok-fn">log</span><span class="tok-punct">(</span>error<span class="tok-punct">.</span>code<span class="tok-punct">,</span> error<span class="tok-punct">.</span>violations<span class="tok-punct">.</span><span class="tok-fn">map</span><span class="tok-punct">(</span><span class="tok-punct">(</span>v<span class="tok-punct">)</span> <span class="tok-punct">=</span><span class="tok-punct">&gt;</span> v<span class="tok-punct">.</span>code<span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre></div>
+
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="text" data-highlighted="true">On Base Sepolia (chain 84532), until the end of 29 March 2025 (UTC):
+- Weather API (0x209693Bc6afc0C5328bA36FaF03C514EF312287C) may be paid directly.
+- Nobody may be let spend tokens.
+- USDC: at most 0.05 USDC a request, and at most 0.2 USDC in any 1 day.
+132
+E_GUARD_REFUSED [ 'OVER_REQUEST_CAP', 'OVER_BUDGET' ]
+E_GUARD_WITHHELD [ 'NOT_TYPED_DATA' ]</code></pre></div>
+
+<p>
+  <span class="claim fact">fact</span> Observed with <code>@meantjs/profile</code> and <code>@meantjs/consent</code> 0.10.0 from npm and
+  viem 2.57.4 on Node 22.23.5, on 2026-12-04. <a href="https://github.com/B3Pay/Meant/tree/main/profile/examples/x402-base-sepolia">examples/x402-base-sepolia</a>
+  runs this with x402's own client and server: <code>npm run demo</code> offline, and <code>npm run live</code> on Base
+  Sepolia, where <span class="claim fact">fact</span> the payment that fit settled on 2026-12-04 in
+  <a href="https://sepolia.basescan.org/tx/0x064d3888fb3038a212611870a88b7674e1b52c66d7c6611eacdf4f74038d7cc1">0x064d3888…38d7cc1</a>
+  and the two that did not were refused before signing.
+</p>
+
 <h2 id="what-this-does-not-cover-yet">What this does not cover yet<a class="heading-anchor" href="#what-this-does-not-cover-yet" aria-label="Link to What this does not cover yet">#</a></h2>
 
 <ul>
@@ -230,7 +277,7 @@ gate<span class="tok-punct">.</span><span class="tok-fn">confirm</span><span cla
       <p class="edit-link"><a href="https://github.com/B3Pay/Meant/blob/main/website/content/quickstart-evm.html">Edit this page on GitHub</a></p>
     </div>
   </main>
-  <nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-h2"><a href="#load-a-profile-and-say-what-the-wallet-knows">Load a profile and say what the wallet knows</a></li><li class="toc-h2"><a href="#the-request-the-agent-is-handed">The request the agent is handed</a></li><li class="toc-h2"><a href="#confirm-the-terms-then-check-the-request">Confirm the terms, then check the request</a></li><li class="toc-h2"><a href="#put-the-guard-in-front-of-the-key">Put the guard in front of the key</a></li><li class="toc-h2"><a href="#what-this-does-not-cover-yet">What this does not cover yet</a></li></ul></nav>
+  <nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-h2"><a href="#load-a-profile-and-say-what-the-wallet-knows">Load a profile and say what the wallet knows</a></li><li class="toc-h2"><a href="#the-request-the-agent-is-handed">The request the agent is handed</a></li><li class="toc-h2"><a href="#confirm-the-terms-then-check-the-request">Confirm the terms, then check the request</a></li><li class="toc-h2"><a href="#put-the-guard-in-front-of-the-key">Put the guard in front of the key</a></li><li class="toc-h2"><a href="#an-agent-that-pays-all-day-standing-terms">An agent that pays all day: standing terms</a></li><li class="toc-h2"><a href="#what-this-does-not-cover-yet">What this does not cover yet</a></li></ul></nav>
 </div>
 
 <footer class="site-footer">
