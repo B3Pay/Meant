@@ -53,7 +53,7 @@ generator, the schema runtime, the CLI — consumes that graph rather than the
 source text.</p>
 
 <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div class="callout-body"><span class="callout-title">Pre-1.0, so pin the exact version</span>
-  <p><code>meant</code> is at <code>0.1.0</code>. Until 1.0, any
+  <p><code>meant</code> is at <code>0.1.1</code>. Until 1.0, any
   release may change the public API, the serialized shapes, the canonical bytes,
   and therefore every identity computed over them, and a caret requirement such
   as <code>meant = "0.1"</code> would take such a release with it. Every
@@ -66,8 +66,8 @@ source text.</p>
   <li>
     <h3 id="add-the-dependency">Add the dependency<a class="heading-anchor" href="#add-the-dependency" aria-label="Link to Add the dependency">#</a></h3>
     <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-type">[dependencies]</span>
-meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span></code></pre></div>
-    <p>Or from the command line, <code>cargo add meant@=0.1.0</code>.
+meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span></code></pre></div>
+    <p>Or from the command line, <code>cargo add meant@=0.1.1</code>.
     The MSRV is Rust 1.78 and the licence is Apache-2.0.</p>
     <p>The crate was published as <code>candid-core</code> until 0.1.0 and is
     <code>meant</code> now: in code written against the old name,
@@ -245,7 +245,7 @@ budget:  resource=source_bytes limit=16 observed=38</code></pre></div>
     It accepts exactly this grammar and nothing else.</p>
     <div class="code-block"><div class="code-head"><span class="code-lang">text</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="text" data-highlighted="true">meant compile &lt;path&gt; [--no-source-info | --envelope]
 meant validate &lt;path&gt;</code></pre></div>
-    <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --version</span> 0.1.0<span class="tok-attr"> --locked</span>
+    <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --version</span> 0.1.1<span class="tok-attr"> --locked</span>
 
 meant compile ./service.did              <span class="tok-comment"># contract + provenance sidecar</span>
 meant compile ./service.did<span class="tok-attr"> --envelope</span>   <span class="tok-comment"># one self-describing document</span>
@@ -270,7 +270,7 @@ meant validate ./contract.json           <span class="tok-comment"># re-check a 
     <span class="tok-type">"candid_parser_version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.4.0"</span><span class="tok-punct">,</span>
     <span class="tok-type">"candid_version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.10.30"</span><span class="tok-punct">,</span>
     <span class="tok-type">"name"</span><span class="tok-punct">:</span> <span class="tok-string">"meant"</span><span class="tok-punct">,</span>
-    <span class="tok-type">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.1.0"</span>
+    <span class="tok-type">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.1.1"</span>
   <span class="tok-punct">}</span><span class="tok-punct">,</span>
   <span class="tok-type">"semantics_profile"</span><span class="tok-punct">:</span> <span class="tok-string">"candid-1"</span><span class="tok-punct">,</span>
   <span class="tok-type">"types"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span> <span class="tok-string">"…the arena, one node per entry…"</span> <span class="tok-punct">]</span>

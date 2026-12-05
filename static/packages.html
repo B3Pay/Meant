@@ -177,16 +177,16 @@ meant-format <span class="tok-punct">=</span> <span class="tok-string">"=0.2.0"<
 <h3 id="depending-on-the-crate">Depending on the crate<a class="heading-anchor" href="#depending-on-the-crate" aria-label="Link to Depending on the crate">#</a></h3>
 
 <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-type">[dependencies]</span>
-meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span></code></pre></div>
+meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span></code></pre></div>
 
 <div class="callout danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg><div class="callout-body"><span class="callout-title">Pin the exact version</span>
-  <p>A bare version string such as <code>"0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>, and before 1.0 any release may change the API, the serialized shapes and the identities. Write the exact requirement <code>"=0.1.0"</code>, exactly as above.</p>
+  <p>A bare version string such as <code>"0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>, and before 1.0 any release may change the API, the serialized shapes and the identities. Write the exact requirement <code>"=0.1.1"</code>, exactly as above.</p>
 </div></div>
 
 <p>To take the model without the Candid engine, turn the defaults off:</p>
 
 <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-type">[dependencies]</span>
-meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span><span class="tok-punct">,</span> default-features <span class="tok-punct">=</span> <span class="tok-keyword">false</span> }</code></pre></div>
+meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span><span class="tok-punct">,</span> default-features <span class="tok-punct">=</span> <span class="tok-keyword">false</span> }</code></pre></div>
 
 <h3 id="the-four-feature-surfaces">The four feature surfaces<a class="heading-anchor" href="#the-four-feature-surfaces" aria-label="Link to The four feature surfaces">#</a></h3>
 
@@ -228,7 +228,7 @@ meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span
 
 <p>Because <code>filesystem-compiler</code> is part of the default set, an ordinary install builds it. From the published crate:</p>
 
-<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --locked</span><span class="tok-attr"> --version</span> 0.1.0
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --locked</span><span class="tok-attr"> --version</span> 0.1.1
 meant compile ./service.did</code></pre></div>
 
 <p>From a checkout of the repository, without installing anything:</p>
@@ -252,7 +252,7 @@ meant validate &lt;path&gt;</code></pre></div>
   <li><strong>Manifest:</strong> <code>crates/meant-ts/Cargo.toml</code>. A member of the root workspace.</li>
   <li><strong>Published:</strong> <strong>no</strong>, and not by accident. The manifest carries <code>publish = false</code> because a crates.io crate name is as permanent as a version, and <code>meant-ts</code> is a working name, not a decision. The gate stands until the name is chosen deliberately.</li>
   <li><strong>Version</strong> <code>0.0.0</code>, edition 2021, <code>rust-version = "1.78"</code>, Apache-2.0.</li>
-  <li><strong>Depends on</strong> <code>meant</code> at <code>version = "=0.1.0"</code> with <code>default-features = false</code>, and a <code>path</code> alongside it so the workspace builds against the sibling. The base surface only, which is the design statement: a generator needs no Candid parser, no filesystem capability and no host-value ABI.</li>
+  <li><strong>Depends on</strong> <code>meant</code> at <code>version = "=0.1.1"</code> with <code>default-features = false</code>, and a <code>path</code> alongside it so the workspace builds against the sibling. The base surface only, which is the design statement: a generator needs no Candid parser, no filesystem capability and no host-value ABI.</li>
 </ul>
 
 <h3 id="depending-on-the-generator">Depending on the generator<a class="heading-anchor" href="#depending-on-the-generator" aria-label="Link to Depending on the generator">#</a></h3>

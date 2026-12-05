@@ -62,14 +62,14 @@
 
 <h2 id="installing-it">Installing it<a class="heading-anchor" href="#installing-it" aria-label="Link to Installing it">#</a></h2>
 
-<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --version</span> 0.1.0<span class="tok-attr"> --locked</span>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --version</span> 0.1.1<span class="tok-attr"> --locked</span>
 meant compile ./service.did<span class="tok-attr"> --envelope</span> <span class="tok-punct">&gt;</span> ./service.json</code></pre></div>
 
 <p>
   Name the version. <code>meant</code> is pre-1.0, and any 0.x release may change what the
   binary writes, so install the release you mean rather than whatever is newest. Spelling the exact
-  requirement — <code>--version '=0.1.0'</code> — works the same way and matches the dependency
-  line a library consumer writes, <code>meant = "=0.1.0"</code>. <code>--locked</code>
+  requirement — <code>--version '=0.1.1'</code> — works the same way and matches the dependency
+  line a library consumer writes, <code>meant = "=0.1.1"</code>. <code>--locked</code>
   builds against the lockfile shipped inside the crate archive.
 </p>
 
@@ -86,7 +86,7 @@ meant compile ./service.did<span class="tok-attr"> --envelope</span> <span class
   feature selection the release verification uses when it installs the CLI from the packaged archive:
 </p>
 
-<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --version</span> 0.1.0<span class="tok-attr"> --locked</span><span class="tok-attr"> --no-default-features</span><span class="tok-attr"> --features</span> filesystem-compiler</code></pre></div>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> install meant<span class="tok-attr"> --version</span> 0.1.1<span class="tok-attr"> --locked</span><span class="tok-attr"> --no-default-features</span><span class="tok-attr"> --features</span> filesystem-compiler</code></pre></div>
 
 <p>Working from a clone, the same commands run through Cargo without installing anything:</p>
 
@@ -254,7 +254,7 @@ cargo</span> run<span class="tok-attr"> --bin</span> meant -- validate ./contrac
       <span class="tok-type">"candid_parser_version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.4.0"</span><span class="tok-punct">,</span>
       <span class="tok-type">"candid_version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.10.30"</span><span class="tok-punct">,</span>
       <span class="tok-type">"name"</span><span class="tok-punct">:</span> <span class="tok-string">"meant"</span><span class="tok-punct">,</span>
-      <span class="tok-type">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.1.0"</span>
+      <span class="tok-type">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.1.1"</span>
     <span class="tok-punct">}</span><span class="tok-punct">,</span>
     <span class="tok-type">"semantics_profile"</span><span class="tok-punct">:</span> <span class="tok-string">"candid-1"</span><span class="tok-punct">,</span>
     <span class="tok-type">"types"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-punct">{</span> <span class="tok-type">"kind"</span><span class="tok-punct">:</span> <span class="tok-string">"service"</span><span class="tok-punct">,</span> <span class="tok-type">"methods"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-punct">]</span> <span class="tok-punct">}</span><span class="tok-punct">]</span>
@@ -331,7 +331,7 @@ cargo</span> run<span class="tok-attr"> --bin</span> meant -- validate ./contrac
       <span class="tok-type">"candid_parser_version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.4.0"</span><span class="tok-punct">,</span>
       <span class="tok-type">"candid_version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.10.30"</span><span class="tok-punct">,</span>
       <span class="tok-type">"name"</span><span class="tok-punct">:</span> <span class="tok-string">"meant"</span><span class="tok-punct">,</span>
-      <span class="tok-type">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.1.0"</span>
+      <span class="tok-type">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"0.1.1"</span>
     <span class="tok-punct">}</span><span class="tok-punct">,</span>
     <span class="tok-type">"semantics_profile"</span><span class="tok-punct">:</span> <span class="tok-string">"candid-1"</span><span class="tok-punct">,</span>
     <span class="tok-type">"types"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>

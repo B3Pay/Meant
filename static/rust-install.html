@@ -51,7 +51,7 @@
 
 <p>
   Everything on this page is pre-1.0. The crate is at
-  <code>0.1.0</code>, and any release before 1.0 may change the public API,
+  <code>0.1.1</code>, and any release before 1.0 may change the public API,
   the serialized shapes, the canonical bytes, and therefore every identity computed
   over them. Pin an exact version.
 </p>
@@ -68,11 +68,11 @@
 <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-type">[dependencies]</span>
 <span class="tok-comment"># The full surface: compiler, filesystem-compiler and host-value are all</span>
 <span class="tok-comment"># enabled by default, so no feature selection is needed.</span>
-meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span></code></pre></div>
+meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span></code></pre></div>
 
 <p>The same thing from the command line:</p>
 
-<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> add meant@=0.1.0</code></pre></div>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="bash" data-highlighted="true"><span class="tok-keyword">cargo</span> add meant@=0.1.1</code></pre></div>
 
 <p>
   The crate was published as <code>candid-core</code> until 0.1.0 and is
@@ -275,7 +275,7 @@ meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span><
 <h3 id="a-browser-or-wasm-host-that-compiles-source-it-already-holds">A browser or WASM host that compiles source it already holds<a class="heading-anchor" href="#a-browser-or-wasm-host-that-compiles-source-it-already-holds" aria-label="Link to A browser or WASM host that compiles source it already holds">#</a></h3>
 
 <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-type">[dependencies]</span>
-meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span><span class="tok-punct">,</span> default-features <span class="tok-punct">=</span> <span class="tok-keyword">false</span><span class="tok-punct">,</span> features <span class="tok-punct">=</span> <span class="tok-punct">[</span><span class="tok-string">"compiler"</span><span class="tok-punct">]</span> }</code></pre></div>
+meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span><span class="tok-punct">,</span> default-features <span class="tok-punct">=</span> <span class="tok-keyword">false</span><span class="tok-punct">,</span> features <span class="tok-punct">=</span> <span class="tok-punct">[</span><span class="tok-string">"compiler"</span><span class="tok-punct">]</span> }</code></pre></div>
 
 <p>
   This keeps <code>cap-std</code> out of the graph entirely — and so does the default
@@ -308,7 +308,7 @@ resolver<span class="tok-punct">.</span><span class="tok-fn">insert</span><span 
 <h3 id="a-pure-model-consumer-that-never-sees-candid-source">A pure-model consumer that never sees Candid source<a class="heading-anchor" href="#a-pure-model-consumer-that-never-sees-candid-source" aria-label="Link to A pure-model consumer that never sees Candid source">#</a></h3>
 
 <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-type">[dependencies]</span>
-meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span><span class="tok-punct">,</span> default-features <span class="tok-punct">=</span> <span class="tok-keyword">false</span> }</code></pre></div>
+meant <span class="tok-punct">=</span> { version <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span><span class="tok-punct">,</span> default-features <span class="tok-punct">=</span> <span class="tok-keyword">false</span> }</code></pre></div>
 
 <div class="code-block"><div class="code-head"><span class="code-lang">rust</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="rust" data-highlighted="true"><span class="tok-keyword">use</span> meant<span class="tok-punct">:</span><span class="tok-punct">:</span><span class="tok-punct">{</span><span class="tok-type">Contract</span><span class="tok-punct">,</span> <span class="tok-type">ContractJsonError</span><span class="tok-punct">,</span> <span class="tok-type">Limits</span><span class="tok-punct">,</span> <span class="tok-type">RuntimeContext</span><span class="tok-punct">}</span><span class="tok-punct">;</span>
 

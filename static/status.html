@@ -65,7 +65,7 @@
 <p>The dependency lines that exist are these:</p>
 
 <div class="code-block"><div class="code-head"><span class="code-lang">toml</span><span class="code-file">Cargo.toml</span><button class="copy-button" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">copy</span></button></div><pre><code data-lang="toml" data-highlighted="true"><span class="tok-comment"># every feature on by default</span>
-meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.0"</span>
+meant <span class="tok-punct">=</span> <span class="tok-string">"=0.1.1"</span>
 <span class="tok-comment"># the amount tag, no dependencies</span>
 meant-format <span class="tok-punct">=</span> <span class="tok-string">"=0.2.0"</span></code></pre></div>
 
@@ -76,7 +76,7 @@ npm</span> install<span class="tok-attr"> --save-exact</span> @meantjs/profile@0
 <p>Install only the profile packages you use.</p>
 
 <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div class="callout-body"><span class="callout-title">Pin the exact version</span>
-  <p>A bare <code>meant = "0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>. Before 1.0 any release may change the API, the serialized shapes and the identities, so write the exact version: <code>meant = "=0.1.0"</code>, or <code>cargo install meant --version 0.1.0 --locked</code> for the binary. The same holds for <code>meant-format</code>, and for the npm packages, where <code>--save-exact</code> writes the exact version. Moving to the next release should be something you opt into.</p>
+  <p>A bare <code>meant = "0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>. Before 1.0 any release may change the API, the serialized shapes and the identities, so write the exact version: <code>meant = "=0.1.1"</code>, or <code>cargo install meant --version 0.1.1 --locked</code> for the binary. The same holds for <code>meant-format</code>, and for the npm packages, where <code>--save-exact</code> writes the exact version. Moving to the next release should be something you opt into.</p>
 </div></div>
 
 <h3 id="the-cli">The CLI<a class="heading-anchor" href="#the-cli" aria-label="Link to The CLI">#</a></h3>
