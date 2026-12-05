@@ -128,6 +128,21 @@ and therefore the identities computed over them. Pin an exact version.
   `@candid-core/schema`. The new page ships with the rest of `docs/`, so the
   archive holds 60 paths instead of 59.
 
+### Dependencies
+
+- **The `Cargo.lock` the crate ships takes cap-primitives 4.0.3 and rustix
+  1.1.6.** The lockfile in `meant` 0.1.0 has cap-primitives 4.0.2, so
+  `cargo install meant --locked` builds a `meant` binary that has
+  RUSTSEC-2026-0482 (GHSA-hp8f-xmx4-4qrg). On macOS, Windows, and Linux
+  without `openat2`, a symlink inside the workspace whose target ends in `/`
+  lets `WorkspaceResolver` open files outside the workspace root. Without
+  `--locked`, `cargo install` already resolves 4.0.3, and so does a library
+  user's own lockfile, because `cap-std` 4.0.2 asks for `^4.0.2`. If your
+  lockfile still has 4.0.2, run `cargo update -p cap-primitives`. rustix
+  1.1.6 fixes RUSTSEC-2026-0486 (GHSA-jh2m-fhpj-3vr7), which is in its xattr
+  functions. Nothing in `cap-std` calls them. The fuzz workspace's lockfile
+  moves to the same two versions.
+
 ## 0.1.0 — published 2026-10-12
 
 The first version without a prerelease suffix. It is still pre-1.0: any later
