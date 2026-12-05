@@ -25,7 +25,7 @@
 
 <pre data-lang="toml" data-file="Cargo.toml">
 # every feature on by default
-meant = "=0.1.0"
+meant = "=0.1.1"
 # the amount tag, no dependencies
 meant-format = "=0.2.0"
 </pre>
@@ -39,7 +39,7 @@ npm install --save-exact @meantjs/profile@0.10.0 @meantjs/format@0.10.0 @meantjs
 <p>Install only the profile packages you use.</p>
 
 <callout type="warn" title="Pin the exact version">
-  <p>A bare <code>meant = "0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>. Before 1.0 any release may change the API, the serialized shapes and the identities, so write the exact version: <code>meant = "=0.1.0"</code>, or <code>cargo install meant --version 0.1.0 --locked</code> for the binary. The same holds for <code>meant-format</code>, and for the npm packages, where <code>--save-exact</code> writes the exact version. Moving to the next release should be something you opt into.</p>
+  <p>A bare <code>meant = "0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>. Before 1.0 any release may change the API, the serialized shapes and the identities, so write the exact version: <code>meant = "=0.1.1"</code>, or <code>cargo install meant --version 0.1.1 --locked</code> for the binary. The same holds for <code>meant-format</code>, and for the npm packages, where <code>--save-exact</code> writes the exact version. Moving to the next release should be something you opt into.</p>
 </callout>
 
 <h3>The CLI</h3>

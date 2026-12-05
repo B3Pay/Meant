@@ -22,15 +22,15 @@
 <h2>Installing it</h2>
 
 <pre data-lang="bash">
-cargo install meant --version 0.1.0 --locked
+cargo install meant --version 0.1.1 --locked
 meant compile ./service.did --envelope > ./service.json
 </pre>
 
 <p>
   Name the version. <code>meant</code> is pre-1.0, and any 0.x release may change what the
   binary writes, so install the release you mean rather than whatever is newest. Spelling the exact
-  requirement — <code>--version '=0.1.0'</code> — works the same way and matches the dependency
-  line a library consumer writes, <code>meant = "=0.1.0"</code>. <code>--locked</code>
+  requirement — <code>--version '=0.1.1'</code> — works the same way and matches the dependency
+  line a library consumer writes, <code>meant = "=0.1.1"</code>. <code>--locked</code>
   builds against the lockfile shipped inside the crate archive.
 </p>
 
@@ -47,7 +47,7 @@ meant compile ./service.did --envelope > ./service.json
   feature selection the release verification uses when it installs the CLI from the packaged archive:
 </p>
 
-<pre data-lang="bash">cargo install meant --version 0.1.0 --locked --no-default-features --features filesystem-compiler</pre>
+<pre data-lang="bash">cargo install meant --version 0.1.1 --locked --no-default-features --features filesystem-compiler</pre>
 
 <p>Working from a clone, the same commands run through Cargo without installing anything:</p>
 
@@ -220,7 +220,7 @@ usage: meant compile <path> [--no-source-info | --envelope]
       "candid_parser_version": "0.4.0",
       "candid_version": "0.10.30",
       "name": "meant",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     "semantics_profile": "candid-1",
     "types": [{ "kind": "service", "methods": [] }]
@@ -303,7 +303,7 @@ service : { transfer: (Payload) -> () };
       "candid_parser_version": "0.4.0",
       "candid_version": "0.10.30",
       "name": "meant",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     "semantics_profile": "candid-1",
     "types": [

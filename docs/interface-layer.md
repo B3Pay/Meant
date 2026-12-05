@@ -185,27 +185,27 @@ The crate advertises Rust 1.78 as its minimum supported Rust version (MSRV). Dir
 | `compiler` | `compile_did` and its option/context variants, `compile_with_resolver`, `Compilation`, `CompileOptions`, `CompileError`, `SourceId`/`SourceResolver`/`ResolvedSource`/`MemoryResolver`, `SourceInfo`/`RawSourceInfo` provenance | `candid`, `candid_parser` |
 | `filesystem-compiler` (implies `compiler`) | `WorkspaceResolver`, `compile_did_file` and its variants, source materialization for `candid_parser::check_file`, the `meant` binary | `cap-std` |
 
-Because every feature is on by default, the full surface needs no feature selection at all. Every example below pins the exact version with `=`. `0.1.0` carries no prerelease suffix, so a caret requirement such as `"0.1"` would resolve to it, and to any later `0.1.x`; but before 1.0 any release may change the API, the serialized shapes and the identities, so the upgrade should be one a consumer chooses.
+Because every feature is on by default, the full surface needs no feature selection at all. Every example below pins the exact version with `=`. `0.1.1` carries no prerelease suffix, so a caret requirement such as `"0.1"` would resolve to it, and to any later `0.1.x`; but before 1.0 any release may change the API, the serialized shapes and the identities, so the upgrade should be one a consumer chooses.
 
 ```toml
 # the full surface, every feature on by default
-meant = "=0.1.0"
+meant = "=0.1.1"
 
 # a pure Contract consumer: model, validation, canonicalization, identities
-meant = { version = "=0.1.0", default-features = false }
+meant = { version = "=0.1.1", default-features = false }
 
 # ... plus the lossless tagged host value ABI
-meant = { version = "=0.1.0", default-features = false, features = ["host-value"] }
+meant = { version = "=0.1.1", default-features = false, features = ["host-value"] }
 
 # a browser/WASM host that compiles DID source it already has — self-contained
 # or a multi-file bundle with imports
-meant = { version = "=0.1.0", default-features = false, features = ["compiler"] }
+meant = { version = "=0.1.1", default-features = false, features = ["compiler"] }
 
 # a native tool that reads .did files, or uses the CLI
-meant = { version = "=0.1.0", default-features = false, features = ["filesystem-compiler"] }
+meant = { version = "=0.1.1", default-features = false, features = ["filesystem-compiler"] }
 ```
 
-`cargo add meant@=0.1.0` does the same thing from the command line. A plain `cargo add meant` writes the caret requirement `"0.1.0"`, which Cargo will silently move to the next `0.1.x`; with the API and the wire format both unstable before 1.0, that is a change a consumer should opt into deliberately.
+`cargo add meant@=0.1.1` does the same thing from the command line. A plain `cargo add meant` writes the caret requirement `"0.1.1"`, which Cargo will silently move to the next `0.1.x`; with the API and the wire format both unstable before 1.0, that is a change a consumer should opt into deliberately.
 
 Items outside the selected set are **absent at compile time**, not runtime stubs: a build error names the missing item, and turning on the feature it belongs to is the fix. `tests/model_public_api.rs` pins the root exports of each surface, and `tests/fixtures/packaging/verify_feature_graph.py` proves the dependency claims in the table above with `cargo tree --edges no-dev` — the base graph resolves to 22 packages where the default graph resolves to 126, and a `compiler`-only browser-WASM graph to 107.
 

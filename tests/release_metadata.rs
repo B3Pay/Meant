@@ -1,4 +1,4 @@
-//! Issue #81's protocol, applied to the `0.1.0` bump: what a version
+//! Issue #81's protocol, applied to the `0.1.1` bump: what a version
 //! bump is allowed to move.
 //!
 //! Bumping the crate version changes exactly one observable thing in the data
@@ -29,14 +29,14 @@ use std::path::{Path, PathBuf};
 /// a literal here is that changing the crate version has to be a deliberate
 /// edit to a test that says why, not a silent consequence of editing
 /// `Cargo.toml`.
-const RELEASE_VERSION: &str = "0.1.0";
+const RELEASE_VERSION: &str = "0.1.1";
 
 /// The producer version frozen into `tests/fixtures/artifact-identity/`. Those
 /// vectors are exact-octet protocol evidence, not current build output. They
-/// were written before the first beta with the placeholder `0.1.0`, which is
-/// also the version `RELEASE_VERSION` names now: for this one release the
-/// frozen value and the current one coincide, and only the pinned digests can
-/// tell a frozen vector from a regenerated one (see
+/// were written before the first beta with the placeholder `0.1.0`, which the
+/// `0.1.0` release shared. From `0.1.1` on the two differ again, so the
+/// version alone tells a frozen vector from a regenerated one, and the pinned
+/// digests check it a second way (see
 /// `the_exact_octet_artifact_vectors_were_not_regenerated`).
 const FROZEN_ARTIFACT_PRODUCER_VERSION: &str = "0.1.0";
 
@@ -89,10 +89,10 @@ fn producer_reports_the_release_version_in_every_configuration() {
     assert_eq!(producer.version, RELEASE_VERSION);
     assert_eq!(producer.version, env!("CARGO_PKG_VERSION"));
 
-    // The first version without a prerelease suffix, so a caret requirement
-    // would now select it. README and docs/releasing.md still ask for `=0.1.0`
-    // by name: before 1.0 any release may break, and the owner's decision on
-    // issue #259 keeps the exact pin until then.
+    // No prerelease suffix, so a caret requirement would select it. README
+    // and docs/releasing.md still ask for `=0.1.1` by name: before 1.0 any
+    // release may break, and the owner's decision on issue #259 keeps the
+    // exact pin until then.
     assert!(
         !producer.version.contains('-') && !producer.version.contains('+'),
         "{} must carry no prerelease or build suffix",
@@ -294,8 +294,8 @@ fn the_exact_octet_artifact_vectors_were_not_regenerated() {
             );
             // While this build's version differs from every frozen value, the
             // version alone proves the vector was not regenerated. At `0.1.0`
-            // it equals the frozen placeholder, and the pinned artifact ID
-            // checked above is the proof instead.
+            // it equaled the frozen placeholder, and only the pinned artifact
+            // ID checked above was the proof.
             if !FROZEN_PRODUCER_VERSIONS.contains(&RELEASE_VERSION) {
                 assert_ne!(
                     version, RELEASE_VERSION,

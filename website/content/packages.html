@@ -141,18 +141,18 @@ meant-format = "=0.2.0"
 
 <pre data-lang="toml" data-file="Cargo.toml">
 [dependencies]
-meant = "=0.1.0"
+meant = "=0.1.1"
 </pre>
 
 <callout type="danger" title="Pin the exact version">
-  <p>A bare version string such as <code>"0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>, and before 1.0 any release may change the API, the serialized shapes and the identities. Write the exact requirement <code>"=0.1.0"</code>, exactly as above.</p>
+  <p>A bare version string such as <code>"0.1"</code> is a caret requirement: it resolves to <code>0.1.0</code> and to any later <code>0.1.x</code>, and before 1.0 any release may change the API, the serialized shapes and the identities. Write the exact requirement <code>"=0.1.1"</code>, exactly as above.</p>
 </callout>
 
 <p>To take the model without the Candid engine, turn the defaults off:</p>
 
 <pre data-lang="toml" data-file="Cargo.toml">
 [dependencies]
-meant = { version = "=0.1.0", default-features = false }
+meant = { version = "=0.1.1", default-features = false }
 </pre>
 
 <h3>The four feature surfaces</h3>
@@ -196,7 +196,7 @@ meant = { version = "=0.1.0", default-features = false }
 <p>Because <code>filesystem-compiler</code> is part of the default set, an ordinary install builds it. From the published crate:</p>
 
 <pre data-lang="bash">
-cargo install meant --locked --version 0.1.0
+cargo install meant --locked --version 0.1.1
 meant compile ./service.did
 </pre>
 
@@ -225,7 +225,7 @@ meant validate <path>
   <li><strong>Manifest:</strong> <code>crates/meant-ts/Cargo.toml</code>. A member of the root workspace.</li>
   <li><strong>Published:</strong> <strong>no</strong>, and not by accident. The manifest carries <code>publish = false</code> because a crates.io crate name is as permanent as a version, and <code>meant-ts</code> is a working name, not a decision. The gate stands until the name is chosen deliberately.</li>
   <li><strong>Version</strong> <code>0.0.0</code>, edition 2021, <code>rust-version = "1.78"</code>, Apache-2.0.</li>
-  <li><strong>Depends on</strong> <code>meant</code> at <code>version = "=0.1.0"</code> with <code>default-features = false</code>, and a <code>path</code> alongside it so the workspace builds against the sibling. The base surface only, which is the design statement: a generator needs no Candid parser, no filesystem capability and no host-value ABI.</li>
+  <li><strong>Depends on</strong> <code>meant</code> at <code>version = "=0.1.1"</code> with <code>default-features = false</code>, and a <code>path</code> alongside it so the workspace builds against the sibling. The base surface only, which is the design statement: a generator needs no Candid parser, no filesystem capability and no host-value ABI.</li>
 </ul>
 
 <h3>Depending on the generator</h3>
