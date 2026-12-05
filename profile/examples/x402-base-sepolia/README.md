@@ -18,9 +18,6 @@ The API has three paid routes. The agent tries all three:
 ## Run it offline (no network, no funds)
 
 ```sh
-# Once, at the root of the profile workspace (this repository's root; profile/ in B3Pay/Meant). Until the version
-# with guardAccount is on npm, @meantjs/consent comes from packages/consent, which needs the workspace installed.
-npm ci
 cd examples/x402-base-sepolia
 npm ci
 npm start
@@ -110,6 +107,12 @@ agent's balance went from 20 to 19.99 USDC.
 To run the server and the agent separately: `npm run server`, then `npm run agent` in a second terminal. The agent
 keeps its budget in `ledger.json` (gitignored), so the daily budget still holds after a restart.
 
+If `/weather` prints `FAILED ... settlement failed: invalid_exact_evm_transaction_failed (... gas required exceeds
+allowance ...)`, the payment was signed and verified, but the facilitator's own account could not pay the gas to
+settle it. That is on the facilitator's side (observed with x402.org's public facilitator on 2026-12-04, whose
+Base Sepolia account then held almost no ETH); try again later or set `FACILITATOR_URL` to another one. The guard
+counted the payment when it signed it, so it stays in `ledger.json` (Q2 of D-067: at signing, safe).
+
 Each live run spends 0.01 test USDC. x402.org's public facilitator serves test networks only. Base mainnet needs a
 production facilitator, such as Coinbase CDP's with an API key, and is not part of this example.
 
@@ -136,5 +139,4 @@ code that can read `AGENT_PRIVATE_KEY` itself. Keep the key in a separate signer
 ## Versions
 
 Pinned exactly: `@x402/core`, `@x402/evm`, `@x402/express` and `@x402/fetch` 2.33.0, `express` 5.3.0, `viem`
-2.58.4, and `@meantjs/profile` 0.9.0. `@meantjs/consent` comes from this repository (`file:../../packages/consent`)
-until the version with `guardAccount` is published. Node 22.12 or later.
+2.58.4, and `@meantjs/consent` and `@meantjs/profile` 0.10.0 from npm. Node 22.12 or later.

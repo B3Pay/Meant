@@ -136,7 +136,7 @@ the ledger that keeps a budget across restarts, and `termsGate` for terms that c
 and server (2.33.0) with the agent's key behind the guard:
 
 ```sh
-cd profile && npm ci && cd examples/x402-base-sepolia && npm ci
+cd profile/examples/x402-base-sepolia && npm ci
 npm run demo     # offline, no funds: the bare key pays 3 of 3; behind the guard 20 paid and 6 refused
 npm run live     # with a funded Base Sepolia test key in .env: settles the payment that fits
 ```
