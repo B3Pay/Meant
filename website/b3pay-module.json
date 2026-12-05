@@ -3,12 +3,12 @@
   "schema": 1,
   "id": "meant",
   "title": "Meant",
-  "description": "The meaning layer for contract calls: Candid interfaces compiled into a canonical, identity-addressed graph, and profiles that say what each value means and what each call does.",
-  "group": "internet-computer",
-  "status": "maintained",
+  "description": "A terms guard for an AI agent's EVM signing key. Candid profiles and the Rust compiler for Internet Computer interfaces are part of it.",
+  "group": "evm",
+  "status": "beta",
   "links": {
     "repository": "https://github.com/B3Pay/Meant",
-    "package": "https://crates.io/crates/meant"
+    "package": "https://www.npmjs.com/package/@meantjs/consent"
   },
   "home": "index.html",
   "source": {
