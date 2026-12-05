@@ -10,7 +10,7 @@
 
 <p>
   Everything on this page is pre-1.0. The crate is at
-  <code>0.1.0</code>, and any release before 1.0 may change the public API,
+  <code>0.1.1</code>, and any release before 1.0 may change the public API,
   the serialized shapes, the canonical bytes, and therefore every identity computed
   over them. Pin an exact version.
 </p>
@@ -28,13 +28,13 @@
 [dependencies]
 # The full surface: compiler, filesystem-compiler and host-value are all
 # enabled by default, so no feature selection is needed.
-meant = "=0.1.0"
+meant = "=0.1.1"
 </pre>
 
 <p>The same thing from the command line:</p>
 
 <pre data-lang="bash">
-cargo add meant@=0.1.0
+cargo add meant@=0.1.1
 </pre>
 
 <p>
@@ -239,7 +239,7 @@ cargo add meant@=0.1.0
 
 <pre data-lang="toml" data-file="Cargo.toml">
 [dependencies]
-meant = { version = "=0.1.0", default-features = false, features = ["compiler"] }
+meant = { version = "=0.1.1", default-features = false, features = ["compiler"] }
 </pre>
 
 <p>
@@ -276,7 +276,7 @@ println!("contract: {}", compilation.contract().contract_id());
 
 <pre data-lang="toml" data-file="Cargo.toml">
 [dependencies]
-meant = { version = "=0.1.0", default-features = false }
+meant = { version = "=0.1.1", default-features = false }
 </pre>
 
 <pre data-lang="rust">

@@ -17,6 +17,14 @@ fixtures.
 grammar, the library API, and the request/response shapes. Pin an exact
 version.
 
+## Unreleased
+
+Embeds `meant` 0.1.1 from the repository commit the next release is
+dispatched from. The compiler source is the one 0.5.1 embedded: 0.1.1
+publishes that source on crates.io, so no Contract, identity, module or
+diagnostic changes. The one difference is the producer version, so envelopes
+`gen` writes will name 0.1.1 as their producer.
+
 ## 0.5.1 — 2026-11-06
 
 Embeds `meant` 0.1.0 and the `meant-ts` generator from the repository

@@ -7,13 +7,46 @@ release procedure that produces an entry here is [docs/releasing.md](docs/releas
 API, the serialized Contract/Compilation/envelope shapes, the canonical bytes,
 and therefore the identities computed over them. Pin an exact version.
 
-## Unreleased
+## 0.1.1 — 2026-12-05
+
+The first release since `meant` `0.1.0` (2026-10-27), which was `candid-core`
+`0.1.0` under the new name; the "Renamed" notes below describe that rename. It
+is still pre-1.0, so pin `=0.1.1` rather than take a caret requirement. As
+with every release, the archive is built and digested before publication, so
+the copy of this file inside the published archive carries the planned date;
+the release record carries the publication evidence.
+
+This version follows the bump protocol of `0.1.0`:
+`ProducerInfo::current().version` (and therefore the octets of newly
+serialized documents) is the only observable change from the bump itself, and
+`tests/release_metadata.rs` asserts it together with the identities that must
+not move. The frozen exact-octet artifact vectors keep their placeholder
+producer version `0.1.0`, which from this release on differs from the crate's
+again.
+
+**Upgrading from `0.1.0`.** Nothing existing in the public API changed, and no
+change below is acknowledged as breaking. What a consumer can notice:
+
+- `cargo install meant --locked` now builds with cap-primitives 4.0.3, so the
+  binary no longer has the sandbox escape described under "Dependencies";
+- the doc attribute reader is new API, all on the `compiler` surface;
+- `max_source_nesting` now counts every `opt` and `vec` until its operand
+  ends, so a source nested deeper than the limit through runs written before
+  `record {`, `variant {`, `service {` or a function's `(` is refused with
+  `source_nesting` before the parser runs, where `0.1.0` could overflow the
+  stack and abort the process. Nested records whose innermost `record {}` is
+  at depth 256, which `0.1.0` refused, now compile;
+- the producer version in newly written documents is `0.1.1`.
+
+Every Contract, envelope and Compilation document `0.1.0` wrote still loads,
+with the same identities. The known limitations listed under `0.1.0` still
+apply.
 
 ### Renamed
 
 - **The crate is now `meant`.** It was published as `candid-core`; `meant`
   `0.1.0` is that crate's `0.1.0` code under the new name. Depend on
-  `meant = "=0.1.0"` and write `use meant::…` where you wrote
+  `meant = "=0.1.1"` and write `use meant::…` where you wrote
   `use candid_core::…`. The binary is `meant` (`meant compile <path>`,
   `meant validate <path>`), and `producer.name` in a Contract it writes is
   `"meant"`. The `producer` is outside `contract_id` and `interface_id`, so

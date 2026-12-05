@@ -2,11 +2,11 @@
 name = "meant"
 # Pre-1.0. The first version without a prerelease suffix, but any 0.x release
 # may still break, so README.md and CHANGELOG.md ask consumers to pin
-# `=0.1.0` exactly rather than take a caret requirement. The same string
+# `=0.1.1` exactly rather than take a caret requirement. The same string
 # becomes `ProducerInfo::current().version`, which is the *only* observable thing
 # a version bump is allowed to move: `tests/release_metadata.rs` pins it as a
 # literal and re-checks that no semantic identity moved with it.
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.78"
 description = "Canonical runtime Contract graph projection for Candid DID interfaces"

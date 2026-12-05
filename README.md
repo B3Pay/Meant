@@ -184,7 +184,7 @@ npm install --save-dev --save-exact @meantjs/cli   # .did to TypeScript
 
 ```toml
 [dependencies]
-meant = "=0.1.0"
+meant = "=0.1.1"
 ```
 
 From a clone of this repository, the `meant` binary compiles a `.did` file and validates a Contract:
@@ -215,7 +215,7 @@ The crates and the two npm families version independently.
 
 Everything here is pre-1.0. Any release before 1.0 may change the public API, the serialized
 shapes, the canonical bytes and every identity computed over them, so pin exact versions:
-`meant = "=0.1.0"`, `npm install --save-exact`. The profile spec is Draft 0.2; a breaking change
+`meant = "=0.1.1"`, `npm install --save-exact`. The profile spec is Draft 0.2; a breaking change
 to anything stable within v0 is a decision row and a breaking-change note in the changelog.
 
 - **EVM contracts:** what a signer's guard uses is stable within v0 (D-065): profiles of EIP-712
