@@ -1,7 +1,7 @@
 # Reference: @meantjs/consent 0.9.0, the guard path
 
-The source of truth is the installed package: `node_modules/@meantjs/consent/src/guard.d.mts`,
-`terms.d.mts` and `evm.d.mts`. This page summarises 0.9.0.
+The source of truth is the package's own type declarations: `guard.d.mts`, `terms.d.mts` and
+`evm.d.mts` under `src/` in `@meantjs/consent`. This page summarises 0.9.0.
 
 ## Terms fields (`readTerms(fields, wallet)`)
 
@@ -40,8 +40,8 @@ comes before the agent reads a request, `check(grant, wallet, requestId)` compar
 `erc2612`, `dai-permit`, `erc20` (experimental, calls), `icrc1`, `icrc2` (Internet Computer).
 
 Import as `@meantjs/profile/packs/<name>.profile.json` with `{ type: "json" }` and resolve with
-`validateProfile(doc, { validateSchema, resolved: true })`. List the installed ones with
-`ls node_modules/@meantjs/profile/data/packs/` rather than trusting this list.
+`validateProfile(doc, { validateSchema, resolved: true })`. Check the packs the project's copy holds
+(its `data/packs/` folder) rather than trusting this list.
 
 ## Checking a request without a signer
 
