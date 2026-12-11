@@ -1,7 +1,7 @@
 # Meant plugin for Claude
 
-Teaches Claude to use [Meant](https://github.com/B3Pay/Meant), the meaning layer for contract calls and
-signing requests, when it writes or reviews code that lets an AI agent sign on EVM chains.
+Teaches Claude to use Meant, the meaning layer for contract calls and signing requests, when it writes or
+reviews code that lets an AI agent sign on EVM chains.
 
 An agent's key signs whatever it is handed. With Meant, the owner confirms a task's terms once (which token,
 who is paid or may spend, the most, and until when), and the key then signs only an EIP-712 request that a
@@ -13,27 +13,19 @@ Meant profile can read and whose grant fits those terms. Everything else is refu
 | --- | --- |
 | `meant:guard-signer` | Adding `guardSigner` and `termsGate` from `@meantjs/consent` to a viem account or an x402 client, handling refusals, and checking the result. |
 
-The skill is pinned to `@meantjs/profile` and `@meantjs/consent` **0.9.0**. Meant is pre-1.0, so each plugin
-release names the exact package versions it was checked against.
+The skill is pinned to `@meantjs/profile` and `@meantjs/consent` version **0.9.0**. Meant is pre-1.0, so each
+plugin release names the exact package versions it was checked against.
 
 ## What it runs, sends and fetches
 
 Nothing by itself. The plugin has no hooks, no MCP server, no executables and no script files: it is
-instructions in Markdown, with one example script written out as text. When you ask Claude to integrate Meant,
-Claude may run `npm install` for the pinned packages and `node` on code in your project, as it would for any
-library. The example script signs with a key it generates on the spot and sends nothing on chain or over the
-network.
+instructions in Markdown, with one example program written out as text. When you ask Claude to integrate
+Meant, Claude may add the two pinned packages to your project and run code in your project, as it would for
+any library. The example program signs with a key it generates on the spot and sends nothing on chain or over
+the network.
 
-## Install
-
-From the B3Pay marketplace in Claude Code:
-
-```sh
-claude plugin marketplace add B3Pay/Meant
-claude plugin install meant@b3pay
-```
-
-Then ask, for example, "guard this agent's signer with Meant" or "make my x402 client pay only within a limit".
+With the plugin on, ask, for example, "guard this agent's signer with Meant" or "make my x402 client
+pay only within a limit".
 
 ## Limits
 
@@ -43,4 +35,4 @@ Then ask, for example, "guard this agent's signer with Meant" or "make my x402 c
 
 ## Licence
 
-Apache-2.0. Issues: https://github.com/B3Pay/Meant/issues
+Apache-2.0.

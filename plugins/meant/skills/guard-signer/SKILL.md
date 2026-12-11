@@ -1,6 +1,6 @@
 ---
 name: guard-signer
-description: Adds Meant's terms guard in front of an AI agent's EVM signer so the key signs only EIP-712 requests that fit what the owner confirmed. Use when the user asks to "guard the agent's signer", "limit what the agent can sign", "make x402 payments safe", "cap what my agent can spend", "add Meant", or is wiring an agent key into viem, x402 (@x402/evm), Permit2, EIP-2612 or EIP-3009 signing.
+description: Adds Meant's terms guard in front of an AI agent's EVM signer so the key signs only EIP-712 requests that fit what the owner confirmed. Use when the user asks to "guard the agent's signer", "limit what the agent can sign", "make x402 payments safe", "cap what my agent can spend", "add Meant", or is wiring an agent key into viem, x402's EVM scheme, Permit2, EIP-2612 or EIP-3009 signing.
 ---
 
 # Guard an agent's EVM signer with Meant
@@ -8,9 +8,10 @@ description: Adds Meant's terms guard in front of an AI agent's EVM signer so th
 Meant puts a deterministic check between an agent and its key. The owner confirms a task's terms once; the
 key then signs only an EIP-712 request that a Meant profile reads and whose grant fits those terms.
 
-Checked against `@meantjs/profile@0.9.0` and `@meantjs/consent@0.9.0` (Node 22 or later, ES modules). Meant is
-pre-1.0 and any minor may break: if the project has another version installed, read that version's
-`node_modules/@meantjs/consent/src/guard.d.mts` and `terms.d.mts` and follow them over this file.
+Checked against `@meantjs/profile` and `@meantjs/consent` version 0.9.0 (Node 22 or later, ES modules). Meant
+is pre-1.0 and any minor may break: if the project uses another version, read that version's own type
+declarations (`guard.d.mts` and `terms.d.mts` under `src/` in the project's copy of `@meantjs/consent`) and
+follow them over this file.
 
 ## Rules that must hold
 
@@ -24,7 +25,7 @@ pre-1.0 and any minor may break: if the project has another version installed, r
    configuration or from the user. If one is missing, ask.
 4. **A refusal is a result, not a bug.** Never widen terms, add a profile, or catch-and-ignore to make a
    refused request go through. Report the reasons and let the owner decide on new terms.
-5. **Pin exactly:** `npm install --save-exact`.
+5. **Pin exactly.** Both packages at exactly 0.9.0, with no range (`^` or `~`) in the project's manifest.
 
 ## Steps
 
@@ -34,10 +35,8 @@ pre-1.0 and any minor may break: if the project has another version installed, r
 2. **Check the fit.** The guard covers EIP-712 requests read by the profiles in step 4. If the agent must
    send transactions or sign raw messages, tell the user the guard withholds those (see Limits) before
    changing anything.
-3. **Install.**
-   ```sh
-   npm install --save-exact @meantjs/profile@0.9.0 @meantjs/consent@0.9.0
-   ```
+3. **Add the packages.** If the project lacks them, add `@meantjs/profile` and `@meantjs/consent` as
+   dependencies at exactly 0.9.0, the way the project already adds its dependencies, and tell the user.
 4. **Resolve the profiles** of what the signer may sign for, once at startup:
    ```js
    import { createSchemaValidator, validateProfile } from "@meantjs/profile";
@@ -45,7 +44,8 @@ pre-1.0 and any minor may break: if the project has another version installed, r
    const validateSchema = await createSchemaValidator();
    const forms = [];
    for (const name of ["usdc", "usdc-domain-usdc", "usdc-base-sepolia", "permit2", "x402-exact-permit2", "x402-upto-permit2"]) {
-     const { default: doc } = await import(`@meantjs/profile/packs/${name}.profile.json`, { with: { type: "json" } });
+     const path = "@meantjs/profile/packs/" + name + ".profile.json";
+     const { default: doc } = await import(path, { with: { type: "json" } });
      forms.push((await validateProfile(doc, { validateSchema, resolved: true })).resolved);
    }
    ```
@@ -89,7 +89,7 @@ pre-1.0 and any minor may break: if the project has another version installed, r
    }
    ```
    Return the reasons to the agent and the owner. New terms mean a new `termsGate()`.
-8. **Prove it.** Add a test, or run the script in `examples/x402-guard.md` adapted to the project, that shows both
+8. **Prove it.** Add a test, or run the program in `examples/x402-guard.md` adapted to the project, that shows both
    outcomes: a request over the terms is refused with `E_GUARD_REFUSED`, and one within them is signed.
    Report the actual output. Do not claim the guard works from reading the code.
 
@@ -106,5 +106,4 @@ pre-1.0 and any minor may break: if the project has another version installed, r
 ## More
 
 - `references/api.md`: terms fields, error codes, shipped packs, and checking a request without a signer.
-- `examples/x402-guard.md`: a complete offline run of refuse-then-sign, as a script to save and run.
-- Docs: https://b3pay.net/docs/meant/quickstart-evm.html
+- `examples/x402-guard.md`: a complete offline run of refuse-then-sign, as a program to save and run.
