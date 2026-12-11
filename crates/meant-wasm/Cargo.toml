@@ -34,7 +34,7 @@ meant = { path = "../..", default-features = false, features = ["compiler"] }
 # Embedding the unpublishable generator in the npm artifact is an owner
 # decision recorded on issue #153; its crates.io `publish = false` stands.
 meant-ts = { path = "../meant-ts", features = ["compiler"] }
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 # The projection (`projectDid`) works on the Candid syntax so the output keeps
 # declaration names, doc comments and argument names. `candid_parser` only
 # parses and merges the sources; the printer is the crate's own (see
