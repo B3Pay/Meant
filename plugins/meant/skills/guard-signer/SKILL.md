@@ -49,7 +49,7 @@ follow them over this file.
      forms.push((await validateProfile(doc, { validateSchema, resolved: true })).resolved);
    }
    ```
-   Include only the packs the task needs; `references/api.md` lists them.
+   Include only the packs the task needs; [the API reference](references/api.md) lists them.
 5. **Describe the wallet**: tokens by symbol with address and decimals, apps by name with address.
    ```js
    const wallet = {
@@ -65,7 +65,7 @@ follow them over this file.
    const gate = termsGate();
    const shown = gate.propose(
      readTerms({ token: "USDC", to: "Weather API", max_amount: "0.05", expires_by: "1 day" },
-               { ...wallet, now: BigInt(Date.now()) * 1_000_000n }),
+               { ...wallet, now: BigInt(new Date().getTime()) * 1_000_000n }),
    );
    // Show `shown` to the owner on the wallet's own screen. Only when they approve that exact text:
    gate.confirm(shown);            // or gate.reject()
@@ -89,9 +89,9 @@ follow them over this file.
    }
    ```
    Return the reasons to the agent and the owner. New terms mean a new `termsGate()`.
-8. **Prove it.** Add a test, or run the program in `examples/x402-guard.md` adapted to the project, that shows both
-   outcomes: a request over the terms is refused with `E_GUARD_REFUSED`, and one within them is signed.
-   Report the actual output. Do not claim the guard works from reading the code.
+8. **Prove it.** Add a test, or run the program in [the x402 example](examples/x402-guard.md) adapted to the
+   project, that shows both outcomes: a request over the terms is refused with `E_GUARD_REFUSED`, and one
+   within them is signed. Report the actual output. Do not claim the guard works from reading the code.
 
 ## Limits to tell the user
 
@@ -105,5 +105,5 @@ follow them over this file.
 
 ## More
 
-- `references/api.md`: terms fields, error codes, shipped packs, and checking a request without a signer.
-- `examples/x402-guard.md`: a complete offline run of refuse-then-sign, as a program to save and run.
+- [The API reference](references/api.md): terms fields, error codes, shipped packs, and checking a request without a signer.
+- [The x402 example](examples/x402-guard.md): a complete offline run of refuse-then-sign, as a program to save and run.
