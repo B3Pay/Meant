@@ -52,4 +52,4 @@ candid = { version = "=0.10.30", features = ["value"] }
 # a Contract through its serialized form. `unbounded_depth` (no new crate)
 # lets the differential fuzz's rejudge mode re-read corpus lines whose deep
 # values nest past serde_json's 128-level parse limit, on its large stack.
-serde_json = { version = "=1.0.150", features = ["unbounded_depth"] }
+serde_json = { version = "=1.0.157", features = ["unbounded_depth"] }

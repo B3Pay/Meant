@@ -7,6 +7,21 @@ release procedure that produces an entry here is [docs/releasing.md](docs/releas
 API, the serialized Contract/Compilation/envelope shapes, the canonical bytes,
 and therefore the identities computed over them. Pin an exact version.
 
+## Unreleased
+
+### Dependencies
+
+- **serde_json 1.0.157** ([issue #357]). `meant` 0.1.1 pins `serde_json =1.0.150`
+  exactly, and three RustSEC advisories now apply to that version:
+  RUSTSEC-2026-0649 (deserializing `RawValue` from a map skips JSON
+  validation), RUSTSEC-2026-0650 (parsing a `Value` from untrusted input can
+  overflow the stack) and RUSTSEC-2026-0659 (deserializing a `bool` map key
+  can produce a non-UTF-8 error message). The exact pin, in the crate and in
+  `meant-ts`, `meant-format`, `meant-wasm` and the fuzz workspace, moves to
+  `=1.0.157`, and the three lockfiles with it. Because the pin is exact, a
+  project that depends on `meant` 0.1.1 cannot take 1.0.157 until the next
+  release.
+
 ## 0.1.1 — 2026-12-05
 
 The first release since `meant` `0.1.0` (2026-10-27), which was `candid-core`
@@ -909,3 +924,4 @@ have seen them:
 [issue #263]: https://github.com/B3Pay/Meant/issues/263
 [issue #287]: https://github.com/B3Pay/Meant/issues/287
 [issue #306]: https://github.com/B3Pay/Meant/issues/306
+[issue #357]: https://github.com/B3Pay/Meant/issues/357
