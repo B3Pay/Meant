@@ -53,8 +53,9 @@ import { eip712Consent } from "@meantjs/consent/evm";
 const tokens = { [wallet.tokens.USDC.address]: { decimals: 6, symbol: "USDC" } }; // the wallet's tokens, by address
 const refs = { "query:decimals": 6, "query:symbol": "USDC" }; // the verifying contract's own token
 const consent = eip712Consent({ resolved, typedData, chainId, tokens, refs });
-gate.read(); // after the owner confirmed the terms; check throws E_TERMS_ORDER without it
-gate.check(consent.grant, { ...wallet, now }, consent.digest); // { fits, reasons }
+const { read, check } = gate; // the gate's methods are plain functions
+read(); // after the owner confirmed the terms; check throws E_TERMS_ORDER without it
+check(consent.grant, { ...wallet, now }, consent.digest); // { fits, reasons }
 ```
 
 `resolved` is one resolved form. A message names its amount's token one of two ways, and each needs its own input,

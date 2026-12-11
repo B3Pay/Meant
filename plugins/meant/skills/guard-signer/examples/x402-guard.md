@@ -49,7 +49,7 @@ const wallet = {
   tokens: { USDC: { address: USDC, decimals: 6 } },
   apps: { "Weather API": PAYEE },
 };
-const nowNs = () => BigInt(Date.now()) * 1_000_000n;
+const nowNs = () => BigInt(new Date().getTime()) * 1_000_000n;
 
 // 3. The agent proposes terms; the OWNER confirms the exact text on a screen the agent cannot drive.
 const gate = termsGate();
@@ -70,7 +70,7 @@ const signer = guardSigner(account, { gate, wallet, chainId: CHAIN_ID, forms });
 
 // 5. An x402 payment request (EIP-3009 TransferWithAuthorization), as the 402 answer carries it.
 const request = (value) => {
-  const now = Math.floor(Date.now() / 1000);
+  const now = Math.floor(new Date().getTime() / 1000);
   return {
     domain: { name: "USDC", version: "2", chainId: CHAIN_ID, verifyingContract: USDC },
     types: {
