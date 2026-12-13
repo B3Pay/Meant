@@ -3,25 +3,17 @@
 Teaches Claude to use Meant, the meaning layer for contract calls and signing requests, when it writes or
 reviews code that lets an AI agent sign on EVM chains.
 
-An agent's key signs whatever it is handed. With Meant, the owner confirms terms once (which tokens, who is
-paid or may spend, the most per request and per day, and until when), and the key then signs only an EIP-712
-request that a Meant profile can read and whose grant fits those terms. Everything else is refused, with reasons in words.
-
-## Install
-
-In Claude Code:
-
-```
-/plugin install meant --marketplace B3Pay/Meant
-```
+An agent's key signs whatever it is handed. With Meant, the owner confirms a task's terms once (which token,
+who is paid or may spend, the most, and until when), and the key then signs only an EIP-712 request that a
+Meant profile can read and whose grant fits those terms. Everything else is refused, with reasons in words.
 
 ## What it adds
 
 | Skill | Use it for |
 | --- | --- |
-| `meant:guard-signer` | Putting a viem account or an x402 client behind `guardAccount` and standing terms (a most per request and a budget over time), or behind `guardSigner` and `termsGate` for one task, handling refusals, and checking the result. |
+| `meant:guard-signer` | Adding `guardSigner` and `termsGate` from `@meantjs/consent` to a viem account or an x402 client, handling refusals, and checking the result. |
 
-The skill is pinned to `@meantjs/profile` and `@meantjs/consent` version **0.10.0**. Meant is pre-1.0, so each
+The skill is pinned to `@meantjs/profile` and `@meantjs/consent` version **0.9.0**. Meant is pre-1.0, so each
 plugin release names the exact package versions it was checked against.
 
 ## What it runs, sends and fetches

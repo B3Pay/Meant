@@ -1,37 +1,7 @@
-# Reference: @meantjs/consent 0.10.0, the guard path
+# Reference: @meantjs/consent 0.9.0, the guard path
 
-The source of truth is the package's own type declarations: `guard.d.mts`, `policy.d.mts`, `terms.d.mts`
-and `evm.d.mts` under `src/` in `@meantjs/consent`. This page summarises 0.10.0.
-
-## Standing terms fields (`readPolicy(fields, wallet)`, `@meantjs/consent/policy`)
-
-| Field | Value |
-| --- | --- |
-| `chain_id` | The chain's id: `8453` for Base, `84532` for Base Sepolia. A request whose domain names another is `WRONG_CHAIN`. |
-| `tokens` | Each token by its symbol in `wallet.tokens`: `{ max_per_request, budget?, per? }`. `max_per_request` is an amount, never `"unlimited"`. `budget` and `per` go together (`"1"` per `"1 day"`), and the budget is at least the most per request. |
-| `pay_to` | Optional. Who may be paid directly: names in `wallet.apps`, or addresses. |
-| `spenders` | Optional. Who may be let spend the tokens (an allowance): names in `wallet.apps`, or addresses. |
-| `expires_by` | As `readTerms` reads it (below). |
-
-`policyText(draft)` is the exact text the owner confirms; `confirmPolicy(draft)` freezes it with an `id`
-(SHA-256 of its canonical JSON). `guardAccount(account, { policy, wallet, forms, ledger?, now? })` returns a
-viem `LocalAccount`. `ledger` defaults to `memoryLedger()`, lost when the process ends; a wallet that
-restarts or runs in several processes passes its own `{ entries(), add(entry), lock(task) }`.
-
-## Violations (`GuardError.violations` under `guardAccount`)
-
-| Code | When |
-| --- | --- |
-| `WRONG_CHAIN` | The request's domain names another chain. |
-| `UNKNOWN_REQUEST`, `AMBIGUOUS_REQUEST` | No profile reads it, or the profiles that read it disagree (`E_GUARD_UNKNOWN`). |
-| `NO_GRANT` | It grants nothing a profile describes. |
-| `WRONG_TOKEN`, `WRONG_PAYEE`, `WRONG_SPENDER` | Its token, payee or spender is not one the terms name. |
-| `UNLIMITED`, `OVER_REQUEST_CAP` | It allows an unlimited amount, or more than the most per request. |
-| `OVER_BUDGET` | With what was signed in the window, it allows more than the budget. |
-| `POLICY_EXPIRED`, `OUTLIVES_POLICY` | The terms have ended, or the permission lasts longer than they do (or never ends). |
-| `NOT_TYPED_DATA` | `signMessage`, `signTransaction` or `signAuthorization` was called (`E_GUARD_WITHHELD`). |
-
-The rest of this page covers one-task terms (`termsGate`, `guardSigner`) and what both guards share.
+The source of truth is the package's own type declarations: `guard.d.mts`, `terms.d.mts` and
+`evm.d.mts` under `src/` in `@meantjs/consent`. This page summarises 0.9.0.
 
 ## Terms fields (`readTerms(fields, wallet)`)
 
@@ -62,14 +32,12 @@ comes before the agent reads a request, `check(grant, wallet, requestId)` compar
 | `TermsError` | `E_TERMS_END` | An end that cannot be read, or a date before today. |
 | `TermsError` | `E_TERMS_ORDER` | A step out of order: terms not confirmed yet, a confirmed text that is not the proposed one, terms changed after the request was read, or a second, different request. |
 | `GuardError` | `E_GUARD_UNKNOWN` | No given profile reads the request, or profiles disagree on its grant. `reasons` lists each refusal. |
-| `GuardError` | `E_GUARD_REFUSED` | The grant does not fit the terms. `reasons` says why; `consent` is the request as read; under `guardAccount`, `violations` names each broken rule. |
-| `GuardError` | `E_GUARD_WITHHELD` | `guardAccount` only: a way to sign it withholds (a transaction, a plain message, an EIP-7702 authorization). |
+| `GuardError` | `E_GUARD_REFUSED` | The grant does not fit the terms. `reasons` says why; `consent` is the request as read. |
 
 ## Packs shipped in `@meantjs/profile/packs/`
 
 `usdc`, `usdc-domain-usdc`, `usdc-base-sepolia`, `permit2`, `x402-exact-permit2`, `x402-upto-permit2`,
-`erc2612`, `dai-permit`, `erc20` (experimental, calls), and `icrc1`, `icrc2` for the Internet Computer
-adapter, which this skill does not use.
+`erc2612`, `dai-permit`, `erc20` (experimental, calls), `icrc1`, `icrc2` (Internet Computer).
 
 Import as `@meantjs/profile/packs/<name>.profile.json` with `{ type: "json" }` and resolve with
 `validateProfile(doc, { validateSchema, resolved: true })`. Check the packs the project's copy holds
