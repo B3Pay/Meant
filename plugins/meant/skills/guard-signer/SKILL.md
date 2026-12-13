@@ -83,7 +83,7 @@ Default to standing terms unless the task is plainly one request.
        pay_to: ["Weather API"], // `spenders` lists who may get an allowance
        expires_by: "30 days",
      },
-     { ...wallet, now: BigInt(Date.now()) * 1_000_000n },
+     { ...wallet, now: BigInt(new Date().getTime()) * 1_000_000n },
    );
    // Show policyText(draft) to the owner on the wallet's own screen. Only when they approve that exact text:
    const policy = confirmPolicy(draft);
@@ -100,7 +100,7 @@ Default to standing terms unless the task is plainly one request.
    const gate = termsGate();
    const shown = gate.propose(
      readTerms({ token: "USDC", to: "Weather API", max_amount: "0.05", expires_by: "1 day" },
-               { ...wallet, now: BigInt(Date.now()) * 1_000_000n }),
+               { ...wallet, now: BigInt(new Date().getTime()) * 1_000_000n }),
    );
    // Show `shown` to the owner. Only when they approve that exact text:
    gate.confirm(shown);            // or gate.reject()

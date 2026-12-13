@@ -7,14 +7,6 @@ An agent's key signs whatever it is handed. With Meant, the owner confirms terms
 paid or may spend, the most per request and per day, and until when), and the key then signs only an EIP-712
 request that a Meant profile can read and whose grant fits those terms. Everything else is refused, with reasons in words.
 
-## Install
-
-In Claude Code:
-
-```
-/plugin install meant --marketplace B3Pay/Meant
-```
-
 ## What it adds
 
 | Skill | Use it for |

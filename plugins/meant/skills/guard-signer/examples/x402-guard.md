@@ -58,7 +58,7 @@ const draft = readPolicy(
     pay_to: ["Weather API"],
     expires_by: "30 days",
   },
-  { ...wallet, now: BigInt(Date.now()) * 1_000_000n },
+  { ...wallet, now: BigInt(new Date().getTime()) * 1_000_000n },
 );
 const shown = policyText(draft);
 console.log("Terms to confirm:\n" + shown);
@@ -71,7 +71,7 @@ const account = guardAccount(key, { policy, wallet, forms, ledger: memoryLedger(
 
 // 5. An x402 payment request (EIP-3009 TransferWithAuthorization), as the 402 answer carries it.
 const request = (value, nonce) => {
-  const now = Math.floor(Date.now() / 1000);
+  const now = Math.floor(new Date().getTime() / 1000);
   return {
     domain: { name: "USDC", version: "2", chainId: CHAIN_ID, verifyingContract: USDC },
     types: {
