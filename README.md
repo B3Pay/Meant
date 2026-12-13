@@ -26,8 +26,8 @@
 An x402 payment asks a wallet to sign `value: 25000000`. The EIP-712 request does not say that
 USDC counts in units of 10<sup>-6</sup>, so that is 25 USDC, nor that the signature pays `to` once
 and whoever holds it can submit it. A wallet shows the raw numbers, and an AI agent's key signs
-whatever it is handed. A Candid interface has the same gap: `amount : nat` does not say that 1 ICP
-is 10<sup>8</sup> base units.
+whatever it is handed. Interfaces on other chains have the same gap: a Candid `amount : nat` on the
+Internet Computer does not say that 1 ICP is 10<sup>8</sup> base units.
 
 A **profile** bound to a contract's interface writes the meaning down once, and from it come:
 
@@ -38,10 +38,11 @@ A **profile** bound to a contract's interface writes the meaning down once, and 
   Permit2, EIP-2612, DAI's permit and USDC ship with it.
 - **Consent text.** For an EIP-712 signing request, matched by its type hash; experimental for EVM
   calls and ERC-7730 clear-signing files; ICRC-21 messages for any method on the Internet Computer.
-- **Agent tools** (Internet Computer). Amounts in human units, converted exactly, a preview the
-  person confirms before every send, retries that cannot pay twice, and a class for every result.
 - **Display and input formatting** for amounts, times, durations, accounts, subaccounts and bytes,
   by one rule that refuses excess precision rather than rounding it.
+- **Agent tools**, in the Internet Computer adapter today. Amounts in human units, converted exactly,
+  a preview the person confirms before every send, retries that cannot pay twice, and a class for
+  every result.
 
 ## How it works
 

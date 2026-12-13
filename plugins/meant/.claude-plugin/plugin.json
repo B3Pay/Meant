@@ -1,7 +1,7 @@
 {
   "name": "meant",
   "displayName": "Meant",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Put a terms guard in front of an AI agent's EVM signer with Meant, so the key signs only EIP-712 requests (x402, Permit2, EIP-2612, EIP-3009) that fit what the owner confirmed.",
   "author": {
     "name": "B3Pay",
