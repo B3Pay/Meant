@@ -88,8 +88,8 @@ Default to standing terms unless the task is plainly one request.
    // Show policyText(draft) to the owner on the wallet's own screen. Only when they approve that exact text:
    const policy = confirmPolicy(draft);
 
-   const account = guardAccount(privateKeyToAccount(key), { policy, wallet, forms, ledger: memoryLedger() });
-   // Hand `account` to the agent, for example: new ExactEvmScheme(account), or createWalletClient({ account, … })
+   const guarded = guardAccount(privateKeyToAccount(key), { policy, wallet, forms, ledger: memoryLedger() });
+   // Hand `guarded` to the agent, for example: new ExactEvmScheme(guarded), or createWalletClient({ account: guarded, … })
    ```
    `readPolicy` throws `TermsError` on anything it cannot read exactly, and never allows an unlimited request.
    **One-task terms instead:**
@@ -104,16 +104,16 @@ Default to standing terms unless the task is plainly one request.
    );
    // Show `shown` to the owner. Only when they approve that exact text:
    gate.confirm(shown);            // or gate.reject()
-   const signer = guardSigner(privateKeyToAccount(key), { gate, wallet, chainId, forms }); // hand `signer` to the agent
+   const guarded = guardSigner(privateKeyToAccount(key), { gate, wallet, chainId, forms }); // hand `guarded` to the agent
    ```
    Use `to` for a direct payment and `spender` for an allowance: exactly one. New terms mean a new `termsGate()`.
-7. **Handle refusals** where the agent calls the signer:
+7. **Handle refusals** where the agent calls the guarded object (`guarded` in both options, never the raw account):
    ```js
    import { GuardError } from "@meantjs/consent/guard";
    import { TermsError } from "@meantjs/consent/terms";
 
    try {
-     await account.signTypedData(request);
+     await guarded.signTypedData(request);
    } catch (error) {
      if (error instanceof GuardError) return { refused: error.code, reasons: error.reasons, violations: error.violations };
      if (error instanceof TermsError) return { refused: error.code, reasons: [error.message] };
