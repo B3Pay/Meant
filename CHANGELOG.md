@@ -21,8 +21,8 @@ and therefore the identities computed over them. Pin an exact version.
   recursively, and from each of its declarations, on every entry point: 8 000
   aliases (158 KB) aborted on a 2 MiB stack and took 12 seconds on a larger
   one. Source text is now edited in place rather than printed, and an alias in
-  a run is checked against the type the run ends in, so both cost linear time
-  and constant stack. No limit changed and nothing new is refused: every
+  a run is pointed at, or a few steps from, the type the run ends in before the
+  check, so both cost linear time and constant stack. No limit changed and nothing new is refused: every
   source that compiled gives the same Contract and identities.
 - **A type error about a very wide type is reported, not an abort.** Upstream
   prints the type into "not a service type" and "not a function type", with

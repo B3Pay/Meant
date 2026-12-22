@@ -633,70 +633,148 @@ fn recursive_declaration_names<'a>(
         .collect())
 }
 
-/// Point every alias in a run of aliases straight at the type the run ends in.
+/// A name at most this long may replace any alias target.
+const SHORT_NAME_LEVEL: u32 = 6;
+
+/// The smallest `n`, at least [`SHORT_NAME_LEVEL`], with `name` no longer than
+/// `2^n` bytes.
+fn name_level(name: &str) -> u32 {
+    name.len()
+        .next_power_of_two()
+        .trailing_zeros()
+        .max(SHORT_NAME_LEVEL)
+}
+
+/// Point every alias in a run of aliases at, or close to, the type the run
+/// ends in.
 ///
 /// The pinned upstream checker follows `type A = B; type B = C; …` one
 /// declaration at a time from **every** declaration in the run
 /// (`check_cycle`, `candid_parser-0.4.0/src/typing.rs:150-171`), by recursion.
 /// A run of `n` aliases therefore costs it `n²` steps and `n` stack frames,
 /// and neither is bounded by [`crate::Limits::max_type_depth`], because an
-/// alias adds no depth. Rewriting `type A = B` to name what `B` ends in leaves
-/// every run one step long, so no limit has to refuse it: the names, the types
-/// they stand for and so the Contract are the same.
+/// alias adds no depth. Rewriting `type A = B` to a name further along the
+/// same run shortens every run to a few steps, so no limit has to refuse it:
+/// the names, the types they stand for and so the Contract are the same.
+///
+/// An alias takes the last name on its run that is no longer than 64 bytes or
+/// than the power of two its written target fits in. When no name is long, that
+/// is the name the run ends in. Copying that one whatever its length would
+/// multiply a long name by the number of aliases that reach it; with the
+/// bound, a rewrite is under twice the text it replaces, or 64 bytes. An alias
+/// that stops short does so before a name over its own bound, so the bound at
+/// least doubles with each step, and a run is at most one step per power of
+/// two between 64 bytes and the longest name.
 ///
 /// What upstream reports is kept too. An alias that runs into a cycle is
 /// pointed at itself, so the cycle check still refuses the first such name in
-/// name order, with the same message, and an alias of an undeclared name ends
-/// in that name. A name declared twice is upstream's error before any alias is
-/// followed; the first declaration is read here, as in the walk below.
+/// name order, with the same message, and an alias of an undeclared name still
+/// ends in that name. A name declared twice is upstream's error before any
+/// alias is followed; the first declaration is read here, as in the walk below.
 pub(super) fn collapse_alias_runs<'a>(
     programs: impl IntoIterator<Item = &'a mut IDLProg>,
     budget: &mut crate::budget::Budget<'_>,
 ) -> Result<(), CompileError> {
     let mut programs: Vec<_> = programs.into_iter().collect();
-    // Ordered, so the walk below, and what it allocates, follows from the input.
-    let mut declarations = BTreeMap::<&str, Option<&str>>::new();
+    // Every name a run can pass through, as a dense index: the declared names,
+    // then the undeclared ones an alias names.
+    let mut names = Vec::<&str>::new();
+    let mut index_of = HashMap::<&str, usize>::new();
+    let mut aliases = Vec::<(usize, &str)>::new();
     for declaration in programs.iter().flat_map(|program| &program.decs) {
         if let Dec::TypD(binding) = declaration {
-            let alias_of = match &binding.typ {
-                IDLType::VarT(target) => Some(target.as_str()),
-                _ => None,
-            };
-            declarations.entry(binding.id.as_str()).or_insert(alias_of);
+            let index = names.len();
+            if index_of.contains_key(binding.id.as_str()) {
+                continue;
+            }
+            index_of.insert(&binding.id, index);
+            names.push(&binding.id);
+            if let IDLType::VarT(target) = &binding.typ {
+                aliases.push((index, target));
+            }
         }
     }
+    let mut targets = vec![None; names.len()];
+    for &(alias, target) in &aliases {
+        let target = *index_of.entry(target).or_insert_with(|| {
+            names.push(target);
+            names.len() - 1
+        });
+        targets[alias] = Some(target);
+    }
+    targets.resize(names.len(), None);
 
-    // What each alias ends in: `None` when it runs into a cycle.
-    let mut ends = HashMap::<&str, Option<&str>>::new();
-    for &name in declarations.keys() {
+    // The aliases in an order that puts each after the one it names, and which
+    // of them run into a cycle.
+    #[derive(Clone, Copy, PartialEq)]
+    enum State {
+        New,
+        OnRun,
+        Ends,
+        Cycles,
+    }
+    let mut states = vec![State::New; names.len()];
+    let mut order = Vec::with_capacity(aliases.len());
+    let mut run = Vec::new();
+    for &(alias, _) in &aliases {
         budget.checkpoint().map_err(|error| {
             budget_error(error, DiagnosticPhase::TypeCheck, "type alias resolution")
         })?;
-        let mut run = Vec::new();
-        let mut on_run = std::collections::HashSet::new();
-        let mut current = name;
-        let end = loop {
-            if let Some(&end) = ends.get(current) {
-                break end;
+        let mut current = alias;
+        let state = loop {
+            match (states[current], targets[current]) {
+                (State::New, Some(next)) => {
+                    states[current] = State::OnRun;
+                    run.push(current);
+                    current = next;
+                }
+                (State::New, None) => break State::Ends,
+                (State::OnRun, _) => break State::Cycles,
+                (state, _) => break state,
             }
-            let Some(&Some(next)) = declarations.get(current) else {
-                break Some(current);
-            };
-            if !on_run.insert(current) {
-                break None;
-            }
-            run.push(current);
-            current = next;
         };
-        ends.extend(run.into_iter().map(|alias| (alias, end)));
+        while let Some(alias) = run.pop() {
+            states[alias] = state;
+            order.push(alias);
+        }
+    }
+
+    let mut rewrites = HashMap::<String, String>::new();
+    let mut by_level = BTreeMap::<u32, Vec<usize>>::new();
+    for &alias in &order {
+        let target = targets[alias].expect("only aliases are ordered");
+        if states[alias] == State::Cycles {
+            if target != alias {
+                rewrites.insert(names[alias].to_string(), names[alias].to_string());
+            }
+        } else if targets[target].is_some() {
+            by_level
+                .entry(name_level(names[target]))
+                .or_default()
+                .push(alias);
+        }
+    }
+    for (level, aliases) in by_level {
+        budget.checkpoint().map_err(|error| {
+            budget_error(error, DiagnosticPhase::TypeCheck, "type alias resolution")
+        })?;
+        // The last name within this level on the run from each name.
+        let fits = |index: usize| (name_level(names[index]) <= level).then_some(index);
+        let mut last: Vec<Option<usize>> = (0..names.len()).map(fits).collect();
+        for &alias in &order {
+            if let (State::Ends, Some(target)) = (states[alias], targets[alias]) {
+                last[alias] = last[target].or(last[alias]);
+            }
+        }
+        for alias in aliases {
+            let target = targets[alias].expect("only aliases have a level");
+            let end = last[target].expect("a target is within its own level");
+            if end != target {
+                rewrites.insert(names[alias].to_string(), names[end].to_string());
+            }
+        }
     }
     // Most sources have no run longer than one alias, and nothing to rewrite.
-    let rewrites: HashMap<String, String> = ends
-        .into_iter()
-        .map(|(alias, end)| (alias, end.unwrap_or(alias)))
-        .filter(|(alias, end)| declarations[alias] != Some(end))
-        .map(|(alias, end)| (alias.to_string(), end.to_string()))
-        .collect();
     if rewrites.is_empty() {
         return Ok(());
     }
@@ -724,26 +802,34 @@ const MAX_RENDERED_TYPE_NODES: usize = 1_024;
 /// and frees it recursively, so the stack it needs grows with the number of
 /// fields, which no nesting limit bounds. Below [`MAX_RENDERED_TYPE_NODES`]
 /// the error is upstream's own, unchanged.
+///
+/// Each program comes with whether its main service is part of the bundle: a
+/// plain `import` brings in a source's declarations and drops its service,
+/// which upstream then never checks.
 pub(super) fn refuse_unrenderable_type_errors<'a>(
-    programs: impl IntoIterator<Item = &'a IDLProg>,
+    programs: impl IntoIterator<Item = (&'a IDLProg, bool)>,
     budget: &mut crate::budget::Budget<'_>,
 ) -> Result<(), CompileError> {
     let programs: Vec<_> = programs.into_iter().collect();
     let mut declarations = HashMap::<&str, &IDLType>::new();
-    for declaration in programs.iter().flat_map(|program| &program.decs) {
+    for declaration in programs.iter().flat_map(|(program, _)| &program.decs) {
         if let Dec::TypD(binding) = declaration {
             declarations
                 .entry(binding.id.as_str())
                 .or_insert(&binding.typ);
         }
     }
-    // Alias runs are at most one step long once `collapse_alias_runs` has run.
-    let resolve = |ty: &'a IDLType| match ty {
-        IDLType::VarT(name) => match declarations.get(name.as_str()) {
-            Some(IDLType::VarT(end)) => declarations.get(end.as_str()).copied(),
-            other => other.copied(),
-        },
-        _ => Some(ty),
+    // `collapse_alias_runs` has run, so a run is a few steps long and the only
+    // cycles left are aliases of themselves.
+    let resolve = |mut ty: &'a IDLType| {
+        while let IDLType::VarT(name) = ty {
+            let next = declarations.get(name.as_str()).copied()?;
+            if matches!(next, IDLType::VarT(target) if target == name) {
+                return None;
+            }
+            ty = next;
+        }
+        Some(ty)
     };
     let refusal = |message: String| {
         Err(CompileError::single(
@@ -754,7 +840,7 @@ pub(super) fn refuse_unrenderable_type_errors<'a>(
     };
 
     let mut pending: Vec<&IDLType> = Vec::new();
-    for program in &programs {
+    for (program, include_actor) in &programs {
         pending.extend(
             program
                 .decs
@@ -764,7 +850,7 @@ pub(super) fn refuse_unrenderable_type_errors<'a>(
                     _ => None,
                 }),
         );
-        let Some(actor) = &program.actor else {
+        let Some(actor) = program.actor.as_ref().filter(|_| *include_actor) else {
             continue;
         };
         pending.push(&actor.typ);
@@ -1480,6 +1566,46 @@ mod preflight_tests {
             alias_targets("type A = opt B; type B = C; type C = nat;"),
             pairs(&[("B", "C")])
         );
+    }
+
+    /// The name a run ends in is not copied into every alias that reaches it.
+    #[test]
+    fn a_long_name_is_not_multiplied_by_the_aliases_that_reach_it() {
+        let long = "L".repeat(50_000);
+        let mut source = String::new();
+        for index in 0..2_000 {
+            source.push_str(&format!("type A{index} = A{};\n", index + 1));
+        }
+        source.push_str(&format!("type A2000 = {long};\ntype {long} = nat;"));
+        let targets = alias_targets(&source);
+        assert!(targets[..2_000].iter().all(|(_, target)| target == "A2000"));
+        assert_eq!(targets[2_000].1, long);
+    }
+
+    /// Names that grow along a run are the worst case for the bound on a
+    /// rewrite: every run stays logarithmic in the longest name, and the
+    /// rewritten targets within twice the written ones plus 64 bytes each.
+    #[test]
+    fn runs_through_growing_names_stay_short_and_small() {
+        let name = |index: usize| format!("N{index}_{}", "x".repeat(index));
+        let mut source = String::new();
+        for index in 0..900 {
+            source.push_str(&format!("type {} = {};\n", name(index), name(index + 1)));
+        }
+        source.push_str(&format!("type {} = nat;", name(900)));
+        let targets = alias_targets(&source);
+        let by_name: HashMap<_, _> = targets.iter().cloned().collect();
+        for (index, (alias, target)) in targets.iter().enumerate() {
+            assert!(target.len() <= 64.max(2 * name(index + 1).len()));
+            let mut steps = 0;
+            let mut current = alias;
+            while let Some(next) = by_name.get(current) {
+                steps += 1;
+                current = next;
+            }
+            assert_eq!(*current, name(900));
+            assert!(steps <= 5, "{alias} takes {steps} steps");
+        }
     }
 
     /// Upstream reports the first name, in name order, that runs into a cycle.

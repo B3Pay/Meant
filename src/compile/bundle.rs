@@ -30,7 +30,9 @@ pub(super) fn compile_resolved_bundle(
         load_source_units_with_resolver(entry, resolver, context, budget)?;
     check_programs_type_depth(source_units.iter().map(|unit| &unit.program), budget)?;
     prepare_for_upstream_check(
-        source_units.iter_mut().map(|unit| &mut unit.program),
+        source_units
+            .iter_mut()
+            .map(|unit| (&mut unit.program, unit.include_actor)),
         budget,
     )?;
     let (environment, actor) = check_source_units(&source_units, &entry_id, budget)?;

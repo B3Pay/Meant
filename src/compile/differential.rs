@@ -239,6 +239,29 @@ fn recursive_and_mutually_recursive_imports_agree() {
 }
 
 #[test]
+fn a_plain_imports_dropped_service_is_not_checked() {
+    // A plain `import` takes a source's declarations and drops its service, so
+    // a mistake in that service is nobody's error, however wide the type is.
+    let cases: Vec<_> = (0..2_000).map(|index| format!("a{index}")).collect();
+    for service in ["service : { bad : Wide }", "service : Wide"] {
+        let library = format!("type Wide = variant {{ {} }}; {service};", cases.join("; "));
+        let bundle = |import: &str| format!("{import} \"lib.did\"; service : {{}};");
+        let plain = bundle("import");
+        assert_backends_agree(
+            "a dropped service",
+            "memory:/entry.did",
+            &[("memory:/entry.did", &plain), ("memory:/lib.did", &library)],
+        );
+        let kept = bundle("import service");
+        assert_backends_reject(
+            "a kept service",
+            "memory:/entry.did",
+            &[("memory:/entry.did", &kept), ("memory:/lib.did", &library)],
+        );
+    }
+}
+
+#[test]
 fn edited_source_text_agrees() {
     // The materialized backend edits import paths and alias targets in the
     // source text, so everything around them has to survive: comments between
