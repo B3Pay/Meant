@@ -101,7 +101,7 @@ pub fn compile_did_with_context(
             .collect();
         return Err(error);
     }
-    prepare_for_upstream_check(std::iter::once(&mut program), &mut budget)?;
+    prepare_for_upstream_check(std::iter::once((&mut program, true)), &mut budget)?;
 
     budget
         .checkpoint()
@@ -197,7 +197,9 @@ fn compile_materialized_bundle(
         load_source_units_with_resolver(entry, resolver, context, &mut budget)?;
     check_programs_type_depth(source_units.iter().map(|unit| &unit.program), &mut budget)?;
     prepare_for_upstream_check(
-        source_units.iter_mut().map(|unit| &mut unit.program),
+        source_units
+            .iter_mut()
+            .map(|unit| (&mut unit.program, unit.include_actor)),
         &mut budget,
     )?;
     let materialized = MaterializedBundle::new(&source_units, &entry_id, &mut budget)?;
@@ -306,14 +308,23 @@ pub(super) fn candid_text(source: &str) -> (&str, usize) {
 
 /// Remove, from a loaded bundle, what the pinned upstream checker spends
 /// unbounded stack or quadratic time on. Every entry point runs this over the
-/// whole bundle, after the depth check and before handing it over.
+/// whole bundle, after the depth check and before handing it over. Each program
+/// comes with whether its main service is part of the bundle.
 fn prepare_for_upstream_check<'a>(
-    programs: impl IntoIterator<Item = &'a mut IDLProg>,
+    programs: impl IntoIterator<Item = (&'a mut IDLProg, bool)>,
     budget: &mut crate::budget::Budget<'_>,
 ) -> Result<(), CompileError> {
     let mut programs: Vec<_> = programs.into_iter().collect();
-    collapse_alias_runs(programs.iter_mut().map(|program| &mut **program), budget)?;
-    refuse_unrenderable_type_errors(programs.iter().map(|program| &**program), budget)
+    collapse_alias_runs(
+        programs.iter_mut().map(|(program, _)| &mut **program),
+        budget,
+    )?;
+    refuse_unrenderable_type_errors(
+        programs
+            .iter()
+            .map(|(program, include_actor)| (&**program, *include_actor)),
+        budget,
+    )
 }
 
 pub(super) fn parse_program(
