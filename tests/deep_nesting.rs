@@ -1047,3 +1047,110 @@ fn comment_run_stack_cost_matches_the_documented_figure() {
         "STATUS_STACK_OVERFLOW, not a test failure"
     );
 }
+
+/// The stack a Windows main thread gets, and half of a Rust thread's default.
+const ORDINARY_STACK_BYTES: usize = 1024 * 1024;
+
+fn wide_variant(cases: usize) -> String {
+    let cases: Vec<_> = (0..cases).map(|index| format!("a{index}")).collect();
+    format!("type T = variant {{ {} }};\n", cases.join("; "))
+}
+
+/// `type T0 = T1; type T1 = T2; …`, ending in `end`.
+fn alias_run(length: usize, end: &str) -> String {
+    let mut source = String::new();
+    for index in 0..length {
+        source.push_str(&format!("type T{index} = T{};\n", index + 1));
+    }
+    source.push_str(&format!("type T{length} = {end};\n"));
+    source
+}
+
+/// Wide types and long alias runs need no more stack than small ones, on
+/// every entry point. Neither is nested, so no nesting limit refuses them:
+/// what overflowed was upstream recursion, one frame per case when a printed
+/// type is freed and one per alias when a run is followed. With either
+/// preparation removed this child aborts (SIGABRT, exit 134).
+///
+/// The alias run is also the time bound: following it from each of its
+/// declarations was quadratic, minutes of work at this length.
+#[test]
+fn an_ordinary_stack_compiles_wide_types_and_long_alias_runs() {
+    const MARKER: &str = "MEANT_WIDE_AND_LONG_CHILD";
+    if let Some(case) = std::env::var_os(MARKER) {
+        let source = match case.to_str().unwrap() {
+            "wide" => format!("{}service : {{ f : (T) -> () }};", wide_variant(20_000)),
+            "run" => format!(
+                "{}service : {{ f : (T0) -> () }};",
+                alias_run(20_000, "record { a : nat }")
+            ),
+            "method_run" => format!(
+                "{}service : {{ f : T0 }};",
+                alias_run(20_000, "func () -> ()")
+            ),
+            "service_run" => format!("{}service : T0;", alias_run(20_000, "service {}")),
+            other => panic!("unknown case {other}"),
+        };
+        let outcomes = std::thread::Builder::new()
+            .stack_size(ORDINARY_STACK_BYTES)
+            .spawn(move || every_entry_point(&source, &Limits::default(), "wide-and-long"))
+            .unwrap()
+            .join()
+            .expect("the worker must not abort");
+        for (entry, outcome) in &outcomes {
+            assert!(outcome.is_ok(), "{entry}: {outcome:?}");
+        }
+        return;
+    }
+    for case in ["wide", "run", "method_run", "service_run"] {
+        assert_child_succeeded(&run_in_child(
+            "an_ordinary_stack_compiles_wide_types_and_long_alias_runs",
+            MARKER,
+            case,
+        ));
+    }
+}
+
+/// A type error about a wide type is an error, not an abort: upstream prints
+/// the type into its message, so such an error is raised before it does.
+#[test]
+fn an_ordinary_stack_reports_type_errors_about_wide_types() {
+    const MARKER: &str = "MEANT_WIDE_TYPE_ERROR_CHILD";
+    if let Some(case) = std::env::var_os(MARKER) {
+        let wide = wide_variant(40_000);
+        let (source, message) = match case.to_str().unwrap() {
+            "service" => (format!("{wide}service : T;"), "not a service type"),
+            "class" => (format!("{wide}service : (T) -> T;"), "not a service type"),
+            "method" => (
+                format!("{wide}type U = T;\nservice : {{ f : U }};"),
+                "method f is a non-function type",
+            ),
+            "nested_method" => (
+                format!("{wide}type S = record {{ s : service {{ g : T }} }};\nservice : {{}};"),
+                "method g is a non-function type",
+            ),
+            other => panic!("unknown case {other}"),
+        };
+        let outcomes = std::thread::Builder::new()
+            .stack_size(ORDINARY_STACK_BYTES)
+            .spawn(move || every_entry_point(&source, &Limits::default(), "wide-type-error"))
+            .unwrap()
+            .join()
+            .expect("the worker must not abort");
+        for (entry, outcome) in &outcomes {
+            let error = outcome.as_ref().unwrap_err();
+            assert_eq!(error.diagnostics.len(), 1, "{entry}: {error:?}");
+            let diagnostic = &error.diagnostics[0];
+            assert_eq!(diagnostic.code, "did_type_check_error", "{entry}");
+            assert!(diagnostic.message.contains(message), "{entry}: {error:?}");
+        }
+        return;
+    }
+    for case in ["service", "class", "method", "nested_method"] {
+        assert_child_succeeded(&run_in_child(
+            "an_ordinary_stack_reports_type_errors_about_wide_types",
+            MARKER,
+            case,
+        ));
+    }
+}

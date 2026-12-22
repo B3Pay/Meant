@@ -55,7 +55,10 @@ use loading::{accept_source, load_source_units_with_resolver, SourceUnit};
 use lower::lower_checked;
 #[cfg(feature = "filesystem-compiler")]
 use materialize::MaterializedBundle;
-use nesting::{check_programs_type_depth, check_source_nesting, refuse_record_field_id_overflow};
+use nesting::{
+    check_programs_type_depth, check_source_nesting, collapse_alias_runs,
+    refuse_record_field_id_overflow, refuse_unrenderable_type_errors,
+};
 
 pub fn compile_did(source: &str) -> Result<Compilation, CompileError> {
     compile_did_with_options(source, CompileOptions::default())
@@ -76,7 +79,7 @@ pub fn compile_did_with_context(
     let mut budget = context.budget();
     accept_source("memory:/inline.did", source.len(), &mut budget)?;
     check_source_nesting(source, &mut budget)?;
-    let program = parse_program(source, Some("memory:/inline.did".to_string()), &mut budget)?;
+    let mut program = parse_program(source, Some("memory:/inline.did".to_string()), &mut budget)?;
     check_programs_type_depth(std::iter::once(&program), &mut budget)?;
     let imports: Vec<_> = program
         .decs
@@ -98,6 +101,7 @@ pub fn compile_did_with_context(
             .collect();
         return Err(error);
     }
+    prepare_for_upstream_check(std::iter::once(&mut program), &mut budget)?;
 
     budget
         .checkpoint()
@@ -189,9 +193,13 @@ fn compile_materialized_bundle(
     context: &RuntimeContext,
 ) -> Result<Compilation, CompileError> {
     let mut budget = context.budget();
-    let (source_units, entry_id) =
+    let (mut source_units, entry_id) =
         load_source_units_with_resolver(entry, resolver, context, &mut budget)?;
     check_programs_type_depth(source_units.iter().map(|unit| &unit.program), &mut budget)?;
+    prepare_for_upstream_check(
+        source_units.iter_mut().map(|unit| &mut unit.program),
+        &mut budget,
+    )?;
     let materialized = MaterializedBundle::new(&source_units, &entry_id, &mut budget)?;
     budget
         .checkpoint()
@@ -294,6 +302,18 @@ pub(super) fn candid_text(source: &str) -> (&str, usize) {
         Some(text) => (text, BOM.len_utf8()),
         None => (source, 0),
     }
+}
+
+/// Remove, from a loaded bundle, what the pinned upstream checker spends
+/// unbounded stack or quadratic time on. Every entry point runs this over the
+/// whole bundle, after the depth check and before handing it over.
+fn prepare_for_upstream_check<'a>(
+    programs: impl IntoIterator<Item = &'a mut IDLProg>,
+    budget: &mut crate::budget::Budget<'_>,
+) -> Result<(), CompileError> {
+    let mut programs: Vec<_> = programs.into_iter().collect();
+    collapse_alias_runs(programs.iter_mut().map(|program| &mut **program), budget)?;
+    refuse_unrenderable_type_errors(programs.iter().map(|program| &**program), budget)
 }
 
 pub(super) fn parse_program(

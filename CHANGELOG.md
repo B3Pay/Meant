@@ -9,6 +9,26 @@ and therefore the identities computed over them. Pin an exact version.
 
 ## Unreleased
 
+### Resource bounds
+
+- **Wide types and long alias runs no longer overflow the stack.** Two shapes
+  that are not nested, so no nesting limit counted them, made the pinned
+  upstream code recurse once per item. `compile_did_file` and the `meant`
+  binary printed each source back out with a printer that frees one document
+  per field or case recursively: in a release build a variant with 16 000
+  cases (117 KB) aborted the process on a 1 MiB stack, and one with 60 000 on
+  2 MiB. And a run of plain aliases, `type A = B; type B = C; …`, was followed
+  recursively, and from each of its declarations, on every entry point: 8 000
+  aliases (158 KB) aborted on a 2 MiB stack and took 12 seconds on a larger
+  one. Source text is now edited in place rather than printed, and an alias in
+  a run is checked against the type the run ends in, so both cost linear time
+  and constant stack. No limit changed and nothing new is refused: every
+  source that compiled gives the same Contract and identities.
+- **A type error about a very wide type is reported, not an abort.** Upstream
+  prints the type into "not a service type" and "not a function type", with
+  the same printer. When that type has more than 1 024 nodes, the
+  `did_type_check_error` leaves it out.
+
 ### Dependencies
 
 - **serde_json 1.0.157** ([issue #357]). `meant` 0.1.1 pins `serde_json =1.0.150`

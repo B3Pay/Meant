@@ -239,9 +239,35 @@ fn recursive_and_mutually_recursive_imports_agree() {
 }
 
 #[test]
+fn edited_source_text_agrees() {
+    // The materialized backend edits import paths and alias targets in the
+    // source text, so everything around them has to survive: comments between
+    // the tokens of an import, declaration words inside comments and strings,
+    // escaped paths, names that need quotes, and no final separator.
+    assert_backends_agree(
+        "edited source text",
+        "memory:/entry.did",
+        &[
+            (
+                "memory:/entry.did",
+                "// import \"nowhere.did\"; type A = B;\nimport /* type */ service /* X */ \"api.did\" ; import\n\"t\\79pes.did\";\ntype /* = */ First = /* import */ Second;\ntype Odd = record { \"type\" : First; \"import \\\"x.did\\\"\" : opt Second; \"0.did\" : nat };\nservice : { \"type X = Y\" : (Odd, First) -> (Third) query }",
+            ),
+            (
+                "memory:/types.did",
+                "type Second = Third; type Third = Fourth;\ntype Fourth = record { id : nat }",
+            ),
+            (
+                "memory:/api.did",
+                "import \"types.did\"; service : { imported : (Second) -> () }",
+            ),
+        ],
+    );
+}
+
+#[test]
 fn bom_prefixed_sources_agree() {
-    // The materialized backend re-parses each unit and writes pretty-printed
-    // text, so the mark never reaches `check_file`; the in-memory backend
+    // The materialized backend writes each unit's text without the mark, so it
+    // never reaches `check_file`; the in-memory backend
     // parses the same stripped text. Both keep the raw text in the sidecar.
     let compilation = assert_backends_agree(
         "leading UTF-8 BOM on every source",

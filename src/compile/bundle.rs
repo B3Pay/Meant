@@ -26,9 +26,13 @@ pub(super) fn compile_resolved_bundle(
     context: &RuntimeContext,
     budget: &mut crate::budget::Budget<'_>,
 ) -> Result<Compilation, CompileError> {
-    let (source_units, entry_id) =
+    let (mut source_units, entry_id) =
         load_source_units_with_resolver(entry, resolver, context, budget)?;
     check_programs_type_depth(source_units.iter().map(|unit| &unit.program), budget)?;
+    prepare_for_upstream_check(
+        source_units.iter_mut().map(|unit| &mut unit.program),
+        budget,
+    )?;
     let (environment, actor) = check_source_units(&source_units, &entry_id, budget)?;
     lower_checked(&source_units, &environment, actor.as_ref(), options, budget)
 }

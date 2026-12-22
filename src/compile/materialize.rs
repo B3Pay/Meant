@@ -1,7 +1,4 @@
 use super::*;
-// Imported here rather than through `super::*` so the parent module never
-// needs a filesystem-only import in a `compiler`-only build.
-use candid_parser::syntax::pretty_print;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
@@ -154,32 +151,96 @@ fn create_private_dir(path: &Path) -> std::io::Result<()> {
     builder.create(path)
 }
 
+/// The unit's own Candid text with two kinds of token replaced: each import
+/// path names the materialized file, and the target of each alias is the one
+/// its program holds ([`collapse_alias_runs`]).
+///
+/// The text is edited rather than printed back from the program because the
+/// upstream printer nests one document per record field, variant case, method
+/// and declaration, and frees that chain recursively: printing a source well
+/// inside `max_source_bytes` could overflow the stack. The text was already
+/// tokenized and parsed once, so reading it again costs the checker nothing
+/// the preflights have not bounded.
 fn materialized_source(
     unit: &SourceUnit,
     indexes: &BTreeMap<crate::SourceId, usize>,
     budget: &mut crate::budget::Budget<'_>,
 ) -> Result<String, CompileError> {
-    let mut source = String::new();
-    for import in &unit.imports {
-        let target = indexes.get(&import.target).copied().ok_or_else(|| {
-            CompileError::single(
-                "did_materialize_error",
-                DiagnosticPhase::Load,
-                format!(
-                    "resolved import {:?} is missing from the source bundle",
-                    import.target.as_str()
-                ),
-            )
+    let unreadable = || {
+        CompileError::single(
+            "did_materialize_error",
+            DiagnosticPhase::Load,
+            format!(
+                "source {:?} no longer reads as the program parsed from it",
+                unit.name
+            ),
+        )
+    };
+    let text = candid_text(&unit.source).0;
+    let mut source = String::with_capacity(text.len());
+    let mut copied = 0;
+    let mut imports = unit.imports.iter();
+    // `type` and `import` are keywords that only start a declaration, so the
+    // tokens after them line up with the program's declarations in order.
+    let mut bindings = unit
+        .program
+        .decs
+        .iter()
+        .filter_map(|declaration| match declaration {
+            Dec::TypD(binding) => Some(binding),
+            Dec::ImportType(_) | Dec::ImportServ(_) => None,
+        });
+    let mut tokens = Tokenizer::new(text);
+    while let Some(token) = tokens.next() {
+        budget.checkpoint().map_err(|error| {
+            budget_error(error, DiagnosticPhase::Load, "source materialization")
         })?;
-        match import.kind {
-            SourceImportKind::Type => source.push_str(&format!("import \"{target}.did\";\n")),
-            SourceImportKind::Service => {
-                source.push_str(&format!("import service \"{target}.did\";\n"));
+        let (_, token, _) = token.map_err(|_| unreadable())?;
+        match token {
+            Token::Import => {
+                let mut next = tokens.next();
+                if matches!(next, Some(Ok((_, Token::Service, _)))) {
+                    next = tokens.next();
+                }
+                let (Some(Ok((start, Token::Text(_), end))), Some(import)) = (next, imports.next())
+                else {
+                    return Err(unreadable());
+                };
+                let target = indexes.get(&import.target).copied().ok_or_else(|| {
+                    CompileError::single(
+                        "did_materialize_error",
+                        DiagnosticPhase::Load,
+                        format!(
+                            "resolved import {:?} is missing from the source bundle",
+                            import.target.as_str()
+                        ),
+                    )
+                })?;
+                source.push_str(&text[copied..start]);
+                source.push_str(&format!("\"{target}.did\""));
+                copied = end;
             }
+            Token::Type => {
+                let binding = bindings.next().ok_or_else(unreadable)?;
+                let IDLType::VarT(target) = &binding.typ else {
+                    continue;
+                };
+                // `type <name> = <target>`
+                let (Some(Ok(_)), Some(Ok(_)), Some(Ok((start, Token::Id(written), end)))) =
+                    (tokens.next(), tokens.next(), tokens.next())
+                else {
+                    return Err(unreadable());
+                };
+                if written != *target {
+                    source.push_str(&text[copied..start]);
+                    source.push_str(target);
+                    copied = end;
+                }
+            }
+            _ => {}
         }
     }
-    let program = parse_program(&unit.source, Some(unit.name.clone()), budget)?;
-    source.push_str(&pretty_print(&IDLMergedProg::new(program)));
+    source.push_str(&text[copied..]);
     Ok(source)
 }
 
