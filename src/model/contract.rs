@@ -144,59 +144,6 @@ fn exact_version_literal(declaration: &str) -> Option<&str> {
         .and_then(|value| value.split_once('"').map(|(version, _)| version))
 }
 
-#[cfg(test)]
-mod manifest_tests {
-    use super::*;
-
-    /// The manifest this build actually compiled against must answer, whatever
-    /// spelling it uses — that is the invariant `ProducerInfo::current` rests
-    /// on.
-    #[test]
-    fn the_packages_own_manifest_reports_both_engine_versions() {
-        assert!(!exact_dependency_version(PACKAGE_MANIFEST, "candid").is_empty());
-        assert!(!exact_dependency_version(PACKAGE_MANIFEST, "candid_parser").is_empty());
-    }
-
-    #[test]
-    fn every_spelling_cargo_can_produce_is_read_identically() {
-        let plain = "[dependencies]\ncandid = \"=0.10.30\"\n";
-        let inline_table = "[dependencies]\ncandid = { version = \"=0.10.30\", optional = true }\n";
-        // Exactly what `cargo package` writes into the published manifest.
-        let normalized = "[dependencies.candid]\nversion = \"=0.10.30\"\noptional = true\n";
-        for manifest in [plain, inline_table, normalized] {
-            assert_eq!(exact_dependency_version(manifest, "candid"), "0.10.30");
-        }
-    }
-
-    #[test]
-    fn a_dev_dependency_is_never_mistaken_for_the_real_one() {
-        // Both sections exist in this package's normalized manifest, and the
-        // dev one may legitimately carry a different requirement.
-        let manifest = "[dependencies.candid_parser]\nversion = \"=0.4.0\"\noptional = true\n\
-                        \n[dev-dependencies.candid_parser]\nversion = \"=0.9.9\"\n";
-        assert_eq!(exact_dependency_version(manifest, "candid_parser"), "0.4.0");
-        // A dev-only declaration is not an answer at all.
-        assert_eq!(
-            manifest_dependency_version(
-                "[dev-dependencies.candid_parser]\nversion = \"=0.4.0\"\n",
-                "candid_parser"
-            ),
-            None
-        );
-    }
-
-    #[test]
-    fn a_floating_requirement_is_not_an_exact_pin() {
-        for manifest in [
-            "[dependencies]\ncandid = \"0.10.30\"\n",
-            "[dependencies]\ncandid = { version = \"^0.10\" }\n",
-            "[dependencies.candid]\nversion = \"0.10.30\"\n",
-        ] {
-            assert_eq!(manifest_dependency_version(manifest, "candid"), None);
-        }
-    }
-}
-
 /// The wire-semantics Contract consumed by host runtimes.
 ///
 /// `declarations` supplies named roots for the arena. Comments, source spelling,
@@ -707,5 +654,58 @@ impl Serialize for Contract {
         S: Serializer,
     {
         RawContract::from(self).serialize(serializer)
+    }
+}
+
+#[cfg(test)]
+mod manifest_tests {
+    use super::*;
+
+    /// The manifest this build actually compiled against must answer, whatever
+    /// spelling it uses — that is the invariant `ProducerInfo::current` rests
+    /// on.
+    #[test]
+    fn the_packages_own_manifest_reports_both_engine_versions() {
+        assert!(!exact_dependency_version(PACKAGE_MANIFEST, "candid").is_empty());
+        assert!(!exact_dependency_version(PACKAGE_MANIFEST, "candid_parser").is_empty());
+    }
+
+    #[test]
+    fn every_spelling_cargo_can_produce_is_read_identically() {
+        let plain = "[dependencies]\ncandid = \"=0.10.30\"\n";
+        let inline_table = "[dependencies]\ncandid = { version = \"=0.10.30\", optional = true }\n";
+        // Exactly what `cargo package` writes into the published manifest.
+        let normalized = "[dependencies.candid]\nversion = \"=0.10.30\"\noptional = true\n";
+        for manifest in [plain, inline_table, normalized] {
+            assert_eq!(exact_dependency_version(manifest, "candid"), "0.10.30");
+        }
+    }
+
+    #[test]
+    fn a_dev_dependency_is_never_mistaken_for_the_real_one() {
+        // Both sections exist in this package's normalized manifest, and the
+        // dev one may legitimately carry a different requirement.
+        let manifest = "[dependencies.candid_parser]\nversion = \"=0.4.0\"\noptional = true\n\
+                        \n[dev-dependencies.candid_parser]\nversion = \"=0.9.9\"\n";
+        assert_eq!(exact_dependency_version(manifest, "candid_parser"), "0.4.0");
+        // A dev-only declaration is not an answer at all.
+        assert_eq!(
+            manifest_dependency_version(
+                "[dev-dependencies.candid_parser]\nversion = \"=0.4.0\"\n",
+                "candid_parser"
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn a_floating_requirement_is_not_an_exact_pin() {
+        for manifest in [
+            "[dependencies]\ncandid = \"0.10.30\"\n",
+            "[dependencies]\ncandid = { version = \"^0.10\" }\n",
+            "[dependencies.candid]\nversion = \"0.10.30\"\n",
+        ] {
+            assert_eq!(manifest_dependency_version(manifest, "candid"), None);
+        }
     }
 }
