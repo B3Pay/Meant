@@ -30,9 +30,10 @@ here. The [website](https://b3pay.net/docs/meant/) teaches the same surface as g
 > ([below](#typescript-meantjsschema)). The Contract format and its
 > `candid-core:` identity prefixes are as before.
 
-> **Pre-1.0: the Rust crate.** `meant` `0.1.0` is `candid-core` `0.1.0`
-> under its new name; that was the crate's first version without a prerelease
-> suffix, after `0.1.0-beta.1` to `0.1.0-beta.3`. Until 1.0, any release of the crate may change the
+> **Pre-1.0: the Rust crate.** The current release is `meant` `0.1.1`. Its
+> `0.1.0` is `candid-core` `0.1.0` under its new name; that was the crate's
+> first version without a prerelease suffix, after `0.1.0-beta.1` to
+> `0.1.0-beta.3`. Until 1.0, any release of the crate may change the
 > public Rust API, the serialized Contract/Compilation/envelope shapes, the
 > canonical bytes, and every identity computed over them. Pin an exact version.
 > See the [changelog](../CHANGELOG.md) for the release's scope and
