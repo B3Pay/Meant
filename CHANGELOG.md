@@ -7,7 +7,7 @@ release procedure that produces an entry here is [docs/releasing.md](docs/releas
 API, the serialized Contract/Compilation/envelope shapes, the canonical bytes,
 and therefore the identities computed over them. Pin an exact version.
 
-## 0.1.1 — 2026-12-22
+## 0.1.1 — 2026-12-25
 
 The first release since `meant` `0.1.0` (2026-10-27), which was `candid-core`
 `0.1.0` under the new name; the "Renamed" notes below describe that rename. It
