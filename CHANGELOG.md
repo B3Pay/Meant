@@ -7,22 +7,7 @@ release procedure that produces an entry here is [docs/releasing.md](docs/releas
 API, the serialized Contract/Compilation/envelope shapes, the canonical bytes,
 and therefore the identities computed over them. Pin an exact version.
 
-## Unreleased
-
-### Dependencies
-
-- **serde_json 1.0.157** ([issue #357]). `meant` 0.1.1 pins `serde_json =1.0.150`
-  exactly, and three RustSEC advisories now apply to that version:
-  RUSTSEC-2026-0649 (deserializing `RawValue` from a map skips JSON
-  validation), RUSTSEC-2026-0650 (parsing a `Value` from untrusted input can
-  overflow the stack) and RUSTSEC-2026-0659 (deserializing a `bool` map key
-  can produce a non-UTF-8 error message). The exact pin, in the crate and in
-  `meant-ts`, `meant-format`, `meant-wasm` and the fuzz workspace, moves to
-  `=1.0.157`, and the three lockfiles with it. Because the pin is exact, a
-  project that depends on `meant` 0.1.1 cannot take 1.0.157 until the next
-  release.
-
-## 0.1.1 — 2026-12-05
+## 0.1.1 — 2026-12-22
 
 The first release since `meant` `0.1.0` (2026-10-27), which was `candid-core`
 `0.1.0` under the new name; the "Renamed" notes below describe that rename. It
@@ -51,6 +36,10 @@ change below is acknowledged as breaking. What a consumer can notice:
   `source_nesting` before the parser runs, where `0.1.0` could overflow the
   stack and abort the process. Nested records whose innermost `record {}` is
   at depth 256, which `0.1.0` refused, now compile;
+- `serde_json` is pinned at 1.0.157, which has the fixes for three advisories
+  that apply to `0.1.0`'s 1.0.150;
+- a very wide type, or a long run of plain aliases, compiles where `0.1.0`
+  could overflow the stack and abort the process;
 - the producer version in newly written documents is `0.1.1`.
 
 Every Contract, envelope and Compilation document `0.1.0` wrote still loads,
@@ -101,6 +90,24 @@ apply.
 
 ### Resource bounds
 
+- **Wide types and long alias runs no longer overflow the stack.** Two shapes
+  that are not nested, so no nesting limit counted them, made the pinned
+  upstream code recurse once per item. `compile_did_file` and the `meant`
+  binary printed each source back out with a printer that frees one document
+  per field or case recursively: in a release build a variant with 16 000
+  cases (117 KB) aborted the process on a 1 MiB stack, and one with 60 000 on
+  2 MiB. And a run of plain aliases, `type A = B; type B = C; …`, was followed
+  recursively, and from each of its declarations, on every entry point: 8 000
+  aliases (158 KB) aborted on a 2 MiB stack and took 12 seconds on a larger
+  one. Source text is now edited in place rather than printed, and an alias in
+  a run is pointed at, or a few steps from, the type the run ends in before
+  the check, so both cost linear time and constant stack. No limit changed and
+  nothing new is refused: every source that compiled gives the same Contract
+  and identities.
+- **A type error about a very wide type is reported, not an abort.** Upstream
+  prints the type into "not a service type" and "not a function type", with
+  the same printer. When that type has more than 1 024 nodes, the
+  `did_type_check_error` leaves it out.
 - **`max_source_nesting` counts every `opt` and `vec` until its operand
   ends.** The structural count added the open delimiters to the run of
   `opt`/`vec` at the innermost level only, and a delimiter that opened
@@ -178,6 +185,16 @@ apply.
 
 ### Dependencies
 
+- **serde_json 1.0.157** ([issue #357]). `meant` 0.1.0 pins `serde_json =1.0.150`
+  exactly, and three RustSEC advisories apply to that version:
+  RUSTSEC-2026-0649 (deserializing `RawValue` from a map skips JSON
+  validation), RUSTSEC-2026-0650 (parsing a `Value` from untrusted input can
+  overflow the stack) and RUSTSEC-2026-0659 (deserializing a `bool` map key
+  can produce a non-UTF-8 error message). The exact pin, in the crate and in
+  `meant-ts`, `meant-format`, `meant-wasm` and the fuzz workspace, moves to
+  `=1.0.157`, and the three lockfiles with it. Because the pin is exact, a
+  project that depends on `meant` 0.1.0 cannot take 1.0.157 without moving to
+  this release.
 - **The `Cargo.lock` the crate ships takes cap-primitives 4.0.3 and rustix
   1.1.6.** The lockfile in `meant` 0.1.0 has cap-primitives 4.0.2, so
   `cargo install meant --locked` builds a `meant` binary that has

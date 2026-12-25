@@ -20,10 +20,14 @@ version.
 ## Unreleased
 
 Embeds `meant` 0.1.1 from the repository commit the next release is
-dispatched from. The compiler source is the one 0.5.1 embedded: 0.1.1
-publishes that source on crates.io, so no Contract, identity, module or
-diagnostic changes. The one difference is the producer version, so envelopes
-`gen` writes will name 0.1.1 as their producer.
+dispatched from. No Contract, identity or module changes for an input 0.5.1
+compiles. Two things differ:
+
+- a long run of plain type aliases (`type A = B; type B = C; …`) compiles in
+  linear time instead of quadratic, and a type error about a type with more
+  than 1,024 nodes leaves the type out of its message instead of risking the
+  stack to print it;
+- envelopes `gen` writes name 0.1.1 as their producer.
 
 ## 0.5.1 — 2026-11-06
 

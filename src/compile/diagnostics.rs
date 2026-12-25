@@ -74,7 +74,7 @@ pub(super) fn exact_labels_to_locations(
     (span, related)
 }
 
-/// Convert report labels whose ranges index **rewritten** (pretty-printed,
+/// Convert report labels whose ranges index **rewritten** (edited,
 /// materialized) text, for a diagnostic whose main message already embeds the
 /// primary label's message (the parse-error path). The offsets are not valid
 /// for any original source and the report carries no file identity, so no
@@ -138,7 +138,7 @@ fn report_parts(error: &candid_parser::Error, offset: usize) -> (Vec<ReportLabel
 /// materialized bundle.
 ///
 /// Everything positional in these errors refers to the rewritten bundle, not
-/// to original sources: byte ranges index pretty-printed text and file
+/// to original sources: byte ranges index rewritten text and file
 /// identities are the numeric `{index}.did` names inside the private temp
 /// directory. Ranges are therefore suppressed rather than republished as if
 /// they were original offsets, and file identities are mapped back to logical
@@ -426,7 +426,7 @@ mod tests {
     #[test]
     fn materialized_parse_errors_suppress_rewritten_offsets() {
         // A parse error crossing the check_file boundary carries a range into
-        // pretty-printed materialized text: neither the span nor the message
+        // rewritten materialized text: neither the span nor the message
         // may republish those offsets, while the expected-token notes stay.
         let error = "type Broken = ;"
             .parse::<IDLProg>()
