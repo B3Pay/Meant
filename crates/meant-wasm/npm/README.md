@@ -5,14 +5,21 @@ toolchain: the [Meant] compiler and its TypeScript generator compiled
 to WebAssembly, usable as a Node CLI and as a browser library. Data in, data
 out — no eval, no network, and nothing generated is ever executed.
 
-> **0.5.1, the `latest` release.** It is 0.5.0 with one fix in the
-> compiler it embeds: the source nesting limit counts every `opt` and `vec`
-> until its operand ends, so a source nested past the limit is refused
-> before parsing with `resource_limit_exceeded`, where 0.5.0 could run out
-> of stack and fail with `internal_error`, and nested records, variants and
-> functions at the type depth limit compile. Upgrading from 0.5.0 changes no
-> module and no envelope: `npm install --save-dev --save-exact
-> @meantjs/cli`, beside `@meantjs/schema` 0.6.0 as before.
+> **0.5.2, the `latest` release.** It is 0.5.1 with the compiler `meant`
+> 0.1.1: a long run of plain type aliases compiles quickly, and a type error
+> about a very large type is reported instead of running out of stack. To
+> upgrade from 0.5.1, `npm install --save-dev --save-exact @meantjs/cli`,
+> beside `@meantjs/schema` 0.6.0 as before, and run `meant gen` again if you
+> commit envelopes: `producer.version` in each goes from `0.1.0` to `0.1.1`,
+> and until then `gen --check` reports each envelope 0.5.1 wrote as drifted.
+> No module, Contract or identity changes.
+>
+> **0.5.1 was 0.5.0 with one fix in the compiler it embeds**: the source
+> nesting limit counts every `opt` and `vec` until its operand ends, so a
+> source nested past the limit is refused before parsing with
+> `resource_limit_exceeded`, where 0.5.0 could run out of stack and fail with
+> `internal_error`, and nested records, variants and functions at the type
+> depth limit compile. It writes the modules and envelopes 0.5.0 writes.
 >
 > **0.5.0 was the first release under the name `@meantjs/cli`.** Through
 > 0.4.0 this package was published as `@candid-core/cli`, with the command
@@ -24,8 +31,9 @@ out — no eval, no network, and nothing generated is ever executed.
 > `npm install --save-dev --save-exact @meantjs/cli`. Replace
 > `candid-core-cli` with `meant` in your scripts, and run `meant gen` again:
 > each module's header line and import change and nothing else in it does,
-> and the envelopes are byte-identical to 0.4.0's. Until then, `gen --check`
-> reports each module 0.4.0 wrote as drifted. Run the command as
+> and each envelope changes in `producer.version` only, as from 0.5.1. Until
+> then, `gen --check` reports each module and envelope 0.4.0 wrote as
+> drifted. Run the command as
 > `npx @meantjs/cli`, or as `meant` from a script in your `package.json`;
 > never as a bare `npx meant`, which, where this package is not installed,
 > would offer to download another author's package of that name. In a shell,
@@ -36,7 +44,7 @@ out — no eval, no network, and nothing generated is ever executed.
 > Upgrading from 0.3.0 also adds [`didToDocAttributes`](#doc-attributes),
 > which reads `@name(…)` attributes in a `.did`'s doc comments, and an
 > `identities` object on each entry of `gen --json`; it changes every
-> envelope, whose `producer` names `meant` 0.1.0, and the module text where a
+> envelope, whose `producer` names `meant` 0.1.1, and the module text where a
 > declared `blob`, `record {}` or `variant {}` is used, which renders as
 > itself. No Contract and no identity moves. Upgrading from 0.2.0 also
 > changes the text of every module with a declaration or an actor (each type
@@ -51,8 +59,8 @@ out — no eval, no network, and nothing generated is ever executed.
 > `@candid-core/schema` 0.3 breaks the 0.2 API (principal values are canonical text, collapsing opts are boxed, every `vec nat8` is a `Uint8Array`, generated modules use a new binding layout and may omit declarations, and the `./actor`, `./transport-icp`, `./forms` and `./labels` subpaths are gone); there is no compatibility layer.
 >
 > Every change is recorded in the [changelog](./CHANGELOG.md), which ships
-> in the tarball: since 0.5.0 under `0.5.1`, since 0.4.0 under that and
-> `0.5.0`, since 0.3.0 under those and `0.4.0`, since 0.2.0 under those and
+> in the tarball: since 0.5.1 under `0.5.2`, since 0.5.0 under that and
+> `0.5.1`, since 0.4.0 under those and `0.5.0`, since 0.3.0 under those and `0.4.0`, since 0.2.0 under those and
 > `0.3.0`, and since 0.1.0 under those, `0.2.0` and `0.2.0-beta.1`. The
 > migration notes
 > [from 0.4.0](https://b3pay.net/docs/meant/migrating-from-0-5.html),
