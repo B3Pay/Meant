@@ -17,17 +17,49 @@ fixtures.
 grammar, the library API, and the request/response shapes. Pin an exact
 version.
 
-## Unreleased
+## 0.5.2 — 2026-12-27
 
-Embeds `meant` 0.1.1 from the repository commit the next release is
-dispatched from. No Contract, identity or module changes for an input 0.5.1
-compiles. Two things differ:
+Embeds `meant` 0.1.1 and the `meant-ts` generator from the repository
+commit the release is dispatched from; the release record names the exact
+SHA. The embedded `meant` source is the one published on crates.io as 0.1.1,
+and the generator is the one 0.5.1 embedded.
 
-- a long run of plain type aliases (`type A = B; type B = C; …`) compiles in
-  linear time instead of quadratic, and a type error about a type with more
-  than 1,024 nodes leaves the type out of its message instead of risking the
-  stack to print it;
-- envelopes `gen` writes name 0.1.1 as their producer.
+A stable release, published under the npm `latest` dist-tag; keep it pinned,
+`npm install --save-dev --save-exact @meantjs/cli`. The optional peer is
+still `@meantjs/schema` at exactly `0.6.0`, so only this package moves.
+
+**Upgrading from 0.5.1: run `meant gen` again if you commit envelopes.** Each
+`*.envelope.json` names the compiler version that wrote it, so
+`producer.version` goes from `0.1.0` to `0.1.1`, and `gen --check` reports
+every envelope 0.5.1 wrote as `drifted` (exit 1) until `gen` runs again.
+Nothing else in an envelope changes, and no module does. Measured over the
+repository's 44 tracked `.did` files, both releases compile the same 40 and
+refuse the other 4 with the same diagnostics; the 40 modules are
+byte-identical, and the 40 envelopes differ in that version only. The
+library's exports, the command grammar, the exit codes and the shape of the
+`--json` documents are 0.5.1's, and so are the Contracts and identities.
+
+### Changed
+
+- **Envelopes name `meant` 0.1.1 as their producer**, as above.
+- **serde_json 1.0.157 in the embedded compiler**, from 1.0.150, which has
+  the fixes for three RustSEC advisories: RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
+
+### Fixed
+
+- **A long run of plain type aliases compiles quickly.** The time for a
+  source such as `type A = B; type B = C; …` grew with the square of the
+  run's length. A run of 4 000 aliases, a 78 KB source, took 0.5.1 about 19
+  seconds and takes 0.5.2 about 0.3, on the same machine, and the module is
+  the same.
+- **A type error about a very large type is reported as one.** The message
+  printed the whole type, and for a large enough one that ran out of stack:
+  a method declared with a variant of 16 000 cases in place of a function
+  failed with `internal_error` ("Maximum call stack size exceeded" under
+  Node). 0.5.2 reports `did_type_check_error`. For a type of more than 1 024
+  nodes the message now leaves the type out, so its text differs from
+  0.5.1's; the code is the same.
 
 ## 0.5.1 — 2026-11-06
 
