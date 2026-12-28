@@ -192,16 +192,17 @@ const unpublishedRules = UNPUBLISHED_NPM.flatMap((name) => [
 // prepared versions back until their own publish. The renamed pair's,
 // `@meantjs/schema@0.6.0` and `@meantjs/cli@0.5.0`, needed no entry:
 // UNPUBLISHED_NPM refused every line that named either package until their
-// publish on 2026-11-01. `@meantjs/cli@0.5.2` is prepared alone, as 0.5.1 was:
-// its peer stays `@meantjs/schema` 0.6.0, which the registry holds.
-const UNPUBLISHED_NPM_SPECS = ["@meantjs/cli@0.5.2"];
+// publish on 2026-11-01. Emptied again when `@meantjs/cli@0.5.2`,
+// prepared alone too, was published under `latest` on 2026-12-28.
+const UNPUBLISHED_NPM_SPECS = [];
 
 /* While a package's version is prepared (its spec is in UNPUBLISHED_NPM_SPECS),
  * the pages keep describing the release the registry holds, and their install
  * and npx blocks keep selecting it: this names that release. The publish-day
  * change empties it with the list above. Emptied when `@meantjs/cli` 0.5.1
- * was published on 2026-11-06, after naming 0.5.0 while it was prepared. */
-const PUBLISHED_WHILE_PREPARED = { "@meantjs/cli": "0.5.1" };
+ * was published on 2026-11-06, after naming 0.5.0 while it was prepared, and
+ * when 0.5.2 was on 2026-12-28, after naming 0.5.1. */
+const PUBLISHED_WHILE_PREPARED = {};
 
 const unpublishedSpecRules = UNPUBLISHED_NPM_SPECS.map((spec) => ({
   /* The spec followed by anything that cannot continue a version or a tag, so
