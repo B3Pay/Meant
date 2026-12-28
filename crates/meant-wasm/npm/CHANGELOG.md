@@ -17,7 +17,7 @@ fixtures.
 grammar, the library API, and the request/response shapes. Pin an exact
 version.
 
-## 0.5.2 — 2026-12-27
+## 0.5.2 — 2026-12-28
 
 Embeds `meant` 0.1.1 and the `meant-ts` generator from the repository
 commit the release is dispatched from; the release record names the exact
