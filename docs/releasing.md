@@ -1051,8 +1051,10 @@ When the generator and the schema runtime do not change, the CLI can release
 without the schema: a compiler fix is one, since the CLI embeds `meant` from
 the dispatched commit, as in `@meantjs/cli` `0.5.1`. The pull request
 is items 1 to 7 above for the CLI only: its manifest and the two lock roots,
-with the exact peer unchanged; a dated changelog entry, written for a reader
-on the previous release, that says what the embedded source has that the
+with the exact peer unchanged; a changelog entry dated the day the release is
+dispatched (it ships in the tarball, so if that turns out to be another day,
+a pull request moves the date first), written for a reader on the previous
+release, that says what the embedded source has that the
 crate archive does not and what the upgrade changes, measured against the
 registry's tarball over the repository's tracked `.did` files; the package
 README; the release note with the public-API diff; the prepared version in
