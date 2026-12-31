@@ -13,6 +13,7 @@
 // text read by these same rules.
 
 import { CODES, FormatError, VALUE_TAGS, asUint8Array, formatterFor, ownerOf, parseDuration, principalFromText, principalToText, resolveName } from "@meantjs/format";
+import { MAX_PATTERN_STATES, linearPattern } from "./pattern.mjs";
 
 const NARROW = new Set(["nat8", "nat16", "nat32", "int8", "int16", "int32"]);
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
@@ -121,14 +122,20 @@ export const INTEGER_TYPES = new Set(Object.keys(INTEGER_BOUNDS));
 export const MAX_TEXT_CHARS = 1024;
 /** The longest `text.pattern` the tool layer runs, and the shapes it refuses to run (see `patternWithoutRule`). */
 const MAX_PATTERN_CHARS = 256;
+/** The most work one test of a pattern takes, in states times (code points + 1): the most states on the default text. */
+const MAX_PATTERN_WORK = MAX_PATTERN_STATES * (MAX_TEXT_CHARS + 1);
 
 /**
  * Why a `text.pattern` is not run, or undefined. A pattern is the profile author's code, run on input an agent wrote,
  * and JavaScript's regular expressions backtrack: a quantified group that holds a quantifier (`(a+)+`), a back
  * reference or a lookaround can take exponential time. Those are refused, and so is a pattern that does not compile.
- * This bounds the classic blowups, not every slow pattern (a linear-time engine would; open in D-050).
+ * What is left runs on `linearPattern` (pattern.mjs), not on the engine's backtracking, so that `(a|aa)+` or
+ * `\w*\w*\w*\w*`, which none of these rules catches, cannot hold the thread either. It refuses a group other than
+ * `( )`, `(?: )` and `(?<name> )`, and a pattern whose counted repeats expand past MAX_PATTERN_STATES; and a pattern
+ * with more states than a text of up to `maxChars` code points takes within MAX_PATTERN_WORK is refused here, so that
+ * a long `max_len` cannot multiply the work either.
  */
-function patternWithoutRule(pattern) {
+function patternWithoutRule(pattern, maxChars) {
   if (typeof pattern !== "string") return "the text pattern is not a string";
   if (pattern.length > MAX_PATTERN_CHARS) return `the text pattern is longer than ${MAX_PATTERN_CHARS} characters`;
   try {
@@ -152,6 +159,10 @@ function patternWithoutRule(pattern) {
     if (varies && repeats(outer)) return "the text pattern repeats a group that repeats (it could take exponential time)";
     s = s.slice(0, m.index) + (varies || (outer !== undefined && VARIABLE.test(outer)) ? "x*" : "x") + s.slice(m.index + whole.length);
   }
+  const linear = linearPattern(pattern);
+  if (!linear.ok) return linear.why;
+  const most = Math.floor(MAX_PATTERN_WORK / (maxChars + 1));
+  if (linear.states > most) return `the text pattern has ${linear.states} states, more than the ${most} a text of up to ${maxChars} characters allows`;
   return undefined;
 }
 
@@ -176,9 +187,9 @@ function textReader(node) {
   const limits = [t.max_len, r.max_len].filter((n) => Number.isInteger(n));
   const max = limits.length ? Math.min(...limits) : MAX_TEXT_CHARS;
   const min = Number.isInteger(r.min_len) ? r.min_len : 0;
-  const why = t.pattern === undefined ? undefined : patternWithoutRule(t.pattern);
+  const why = t.pattern === undefined ? undefined : patternWithoutRule(t.pattern, max);
   if (why) throw new FormatError(CODES.ARG, why);
-  const pattern = t.pattern === undefined ? null : new RegExp(t.pattern, "u");
+  const pattern = t.pattern === undefined ? null : linearPattern(t.pattern);
   const format = t.format ?? "plain";
   const reader = {
     tag: "text",

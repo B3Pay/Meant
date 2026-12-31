@@ -40,6 +40,29 @@ export const GUARD_CODES = Object.freeze({
 const systemNow = () => BigInt(Date.now()) * 1_000_000n;
 
 /**
+ * The messages that name whose tokens they move, and the member that does: EIP-3009's authorizations, EIP-2612's Permit
+ * and DAI's. Permit2's messages name nobody: the contract takes the signer as the owner.
+ */
+const OWNER_MEMBERS = Object.freeze({
+  TransferWithAuthorization: ["from"],
+  ReceiveWithAuthorization: ["from"],
+  Permit: ["owner", "holder"],
+});
+
+/**
+ * The rule broken when a request names another owner than the signer (D-068), or null. The token contract refuses such
+ * a signature from an ordinary key, but it would still use up the terms' budget, and the grant the terms are checked
+ * against does not say whose tokens move. Called once a profile has read the request, so its members are the profile's.
+ */
+function wrongOwner({ types, primaryType, message }, address) {
+  if (!Object.hasOwn(OWNER_MEMBERS, primaryType)) return null;
+  const members = OWNER_MEMBERS[primaryType].filter((name) => types[primaryType].some((m) => m.name === name && m.type === "address"));
+  const other = members.find((name) => String(message[name]).toLowerCase() !== address.toLowerCase());
+  if (other === undefined) return null;
+  return { code: VIOLATIONS.WRONG_OWNER, message: `the request moves the tokens of ${message[other]} (its ${other}), and the key signs for ${address}` };
+}
+
+/**
  * @param {{ address: string, signTypedData: Function, readContract?: Function }} signer
  * @param {{ gate: ReturnType<typeof import("./terms.mjs").termsGate>, wallet: object, chainId: number | bigint | string, forms: object[], now?: () => bigint }} options
  */
@@ -55,6 +78,9 @@ export function guardSigner(signer, { gate, wallet, chainId, forms, now = system
     const typedData = copyOf(params); // the request checked is the one signed
     gate.read();
     const consent = readRequest(typedData, { forms, chainId, tokens });
+    // Before the gate's check, so a request that is refused here does not use up the terms.
+    const owner = wrongOwner(typedData, signer.address);
+    if (owner) throw new GuardError(GUARD_CODES.REFUSED, `the request does not fit the confirmed terms: ${owner.message}`, { reasons: [owner.message], consent, violations: [owner] });
     const { fits, reasons } = gate.check(consent.grant, { ...wallet, now: now() }, consent.digest);
     if (!fits) throw new GuardError(GUARD_CODES.REFUSED, `the request does not fit the confirmed terms: ${reasons.join("; ")}`, { reasons, consent });
     return signer.signTypedData(typedData);
@@ -153,8 +179,9 @@ export function guardAccount(account, { policy, wallet, forms, ledger, now = sys
       const since = at - BigInt(token.budget.seconds) * 1_000_000_000n;
       for (const e of entries) if (e.token.toLowerCase() === token.token.toLowerCase() && BigInt(e.at) > since) spent += BigInt(e.units);
     }
-    const { fits, violations } = checkPolicy(policy, consent.grant, { now: at, spent });
-    if (!fits) {
+    const owner = wrongOwner(typedData, account.address);
+    const violations = [...(owner ? [owner] : []), ...checkPolicy(policy, consent.grant, { now: at, spent }).violations];
+    if (violations.length > 0) {
       const reasons = violations.map((v) => v.message);
       throw new GuardError(GUARD_CODES.REFUSED, `the request does not fit the standing terms: ${reasons.join("; ")}`, { reasons, consent, violations });
     }

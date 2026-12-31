@@ -34,6 +34,8 @@ export const VIOLATIONS = Object.freeze({
   AMBIGUOUS_REQUEST: "AMBIGUOUS_REQUEST",
   /** The request grants nothing a profile describes, so no terms cover it. */
   NO_GRANT: "NO_GRANT",
+  /** The request moves the tokens of another address than the one that signs (an EIP-3009 `from`, a permit's `owner`). */
+  WRONG_OWNER: "WRONG_OWNER",
   /** The request moves a token the standing terms do not name. */
   WRONG_TOKEN: "WRONG_TOKEN",
   /** The request pays someone the standing terms do not let be paid. */

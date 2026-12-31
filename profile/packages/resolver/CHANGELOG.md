@@ -2,6 +2,12 @@
 
 The five Meant profile library packages (`@meantjs/profile`, `/format`, `/consent`, `/tools`, `/reconcile`) release together under one version and pin each other exactly; a version appears here even when this package did not change. Release steps: `docs/releasing.md` in the repository.
 
+## 0.11.0 — 2026-12-31
+
+- Depends on `@meantjs/cli` 0.5.1 instead of 0.5.0: its compiler counts every `opt` and `vec` against the source
+  nesting limit, so a deeply nested `.did` is refused with an error instead of overflowing the stack. The resolved
+  forms of this repository come out byte-identical.
+
 ## 0.10.0 — 2026-12-04
 
 No changes in this package.

@@ -159,7 +159,7 @@ copy it checked. It throws otherwise and signs nothing:
 |---|---|
 | `TermsError` `E_TERMS_ORDER` | The user has not confirmed terms, or this is a second request: terms cover one request, and the same one may be signed again (a retry). |
 | `GuardError` `E_GUARD_UNKNOWN` | No profile in `forms` reads the request: another chain, a contract or domain its profiles do not list, a pinned value that does not hold (x402's proxy as the spender), a message no profile has. Or the profiles that read it disagree on what it grants. `reasons` lists each profile's refusal. |
-| `GuardError` `E_GUARD_REFUSED` | The grant does not fit the terms; `reasons` says why, in words, and `consent` is the request as read. |
+| `GuardError` `E_GUARD_REFUSED` | The grant does not fit the terms, or the request moves the tokens of another address than the signer's (`violations` then holds `WRONG_OWNER`); `reasons` says why, in words, and `consent` is the request as read. |
 
 The guarded signer keeps `address`, `signTypedData` and the read-only `readContract`. It withholds every other way to
 sign (`signTransaction`, `signMessage`, `signAuthorization`), so nothing is signed around it; x402's gas-sponsored
@@ -229,6 +229,7 @@ code per broken rule, with the rule in words:
 | `UNKNOWN_REQUEST` | No profile in `forms` reads it: an unknown message or `primaryType`, a look-alike contract, a pin that does not hold (`E_GUARD_UNKNOWN`). |
 | `AMBIGUOUS_REQUEST` | The profiles that read it disagree on what it grants (`E_GUARD_UNKNOWN`). |
 | `NO_GRANT` | It grants nothing a profile describes. |
+| `WRONG_OWNER` | It moves the tokens of another address than the account's: an EIP-3009 `from`, a permit's `owner` (EIP-2612) or `holder` (DAI). D-068. |
 | `WRONG_TOKEN`, `WRONG_PAYEE`, `WRONG_SPENDER` | Its token, payee or spender is not one the policy names. |
 | `UNLIMITED`, `OVER_REQUEST_CAP` | It allows an unlimited amount, or more than the most per request. |
 | `OVER_BUDGET` | With what was signed in the window, it allows more than the budget. |
@@ -287,7 +288,7 @@ Local files only, no network.
 
 ## Codec
 
-**`@meantjs/schema` 0.6.0** (`decodeArgs`, the same package that backs `@meantjs/cli` 0.5.0, pinned exactly; `@candid-core/schema` 0.5.0 until D-063, 0.4.0 until D-047, 0.3.0 and 0.2.0 until D-037). It decodes against an expected schema with the Candid coercion relation and explicit resource budgets, returns `bigint` and `Uint8Array` (lossless), and has no dependencies. The schema is built from the resolved-form tree, so the bytes never choose the types.
+**`@meantjs/schema` 0.6.0** (`decodeArgs`, the same package that backs `@meantjs/cli` 0.5.1, pinned exactly; `@candid-core/schema` 0.5.0 until D-063, 0.4.0 until D-047, 0.3.0 and 0.2.0 until D-037). It decodes against an expected schema with the Candid coercion relation and explicit resource budgets, returns `bigint` and `Uint8Array` (lossless), and has no dependencies. The schema is built from the resolved-form tree, so the bytes never choose the types.
 
 Considered and not chosen: `@dfinity/didc` 0.0.4 (the Rust crates as wasm) prints textual Candid, which would need a second parser, and wants a `.did` the consent generator does not have; a hand-written decoder would be new code to trust. `@dfinity/didc` is used **in the tests**, as an independent oracle: 16 wire variants and 3000 mutated encodings are accepted and rejected exactly as Rust candid does (`test/decode-differential.test.mjs`; a 20,000-input scratch run found 0 disagreements), and every reply is decoded against the standard's `.did`.
 
@@ -295,7 +296,7 @@ Considered and not chosen: `@dfinity/didc` 0.0.4 (the Rust crates as wasm) print
 
 The relying party is not trusted, so every value that comes from the call is shown inert:
 
-- **Generic form (Markdown):** a value is a code span, verbatim, with a fence one backtick longer than any run inside. Links, images, HTML, autolinks, emphasis, entities, headings and tables do not exist inside it. Control, format (bidi overrides, zero-width) and line-separator characters are shown as `\u{202e}`, never passed through. Text from the profile (template literals, labels, the title) is plain text: Markdown punctuation is backslash-escaped, line breaks become spaces. Checked with the CommonMark reference parser (`commonmark`, dev dependency) on 38 hostile values.
+- **Generic form (Markdown):** a value is a code span, verbatim, with a fence one backtick longer than any run inside, and two values side by side in a template are one space apart, so their spans never touch. Links, images, HTML, autolinks, emphasis, entities, headings and tables do not exist inside it. Control, format (bidi overrides, zero-width) and line-separator characters are shown as `\u{202e}`, never passed through. Text from the profile (template literals, labels, the title) is plain text: Markdown punctuation is backslash-escaped, line breaks become spaces. Checked with the CommonMark reference parser (`commonmark`, dev dependency) on 38 hostile values.
 - **Fields form:** plain text, as ICRC-21 requires. Only the invisible characters are made visible.
 - A memo that is not valid UTF-8, has control characters, or starts with `0x` is hex (spec section 5.3, enforced by the format library).
 

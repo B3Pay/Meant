@@ -204,6 +204,23 @@ test("each rule broken has its own code and words, and nothing is signed", async
   }
 });
 
+test("a request that names another owner than the account is refused, and takes nothing from the budget (D-068)", async () => {
+  const { account, guarded, ledger } = setup();
+  const other = await refusal(guarded.signTypedData(payment({ from: BOB })));
+  assert.ok(other instanceof GuardError);
+  assert.equal(other.code, GUARD_CODES.REFUSED);
+  assert.deepEqual(codes(other), [VIOLATIONS.WRONG_OWNER]);
+  assert.match(other.message, new RegExp(`moves the tokens of ${BOB} \\(its from\\), and the key signs for ${ALICE}`));
+  // Listed beside the other rules the request breaks.
+  assert.deepEqual(codes(await refusal(guarded.signTypedData(payment({ from: BOB, to: BOB })))), [VIOLATIONS.WRONG_OWNER, VIOLATIONS.WRONG_PAYEE]);
+  assert.equal(account.signed.length, 0);
+  assert.deepEqual(await ledger.entries(), []);
+  // The whole budget (0.1 USDC) is still there, and the account's own address counts in any letter case.
+  await guarded.signTypedData(payment({ value: 50000n, from: ALICE.toLowerCase() }));
+  await guarded.signTypedData(payment({ value: 50000n }));
+  assert.equal(account.signed.length, 2);
+});
+
 test("allowances: only to a spender the terms name, limited, and ending no later than the terms", async () => {
   const fields = { ...FIELDS, spenders: ["Uniswap"] };
   const { guarded, account } = setup({ fields });

@@ -37,6 +37,7 @@
     { "at": "numbered", "tag": "intent", "args": { "title": "Number things", "template": "Label {#0} gets {#1}[ for {#7}]" } },
     { "at": "echo", "tag": "intent", "args": { "title": "Echo *loudly* #1", "template": "1. Say {(0)} [[twice]] _now_" } },
     { "at": "echo(0)", "tag": "describe", "args": { "label": "Message <b>" } },
+    { "at": "grid", "tag": "intent", "args": { "title": "Fill a grid", "template": "Fill {(0)}[{(1)}]" } },
     { "at": "ordered(0).mid", "tag": "ui", "args": { "order": 1 } },
     { "at": "ordered(0).zeta", "tag": "ui", "args": { "order": 2 } },
     { "at": "ordered(0).zeta", "tag": "amount", "args": { "decimals": 2, "symbol": "Z" } },

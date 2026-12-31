@@ -1,7 +1,7 @@
 # @meantjs/profile
 
 Validates Meant profiles, matches packs to a service, merges layers and emits the resolved form that consumers read
-(`docs/profile-v0.md` sections 7, 8 and 10). Dependencies, pinned exactly: `@meantjs/cli` 0.5.0 (wasm: `.did`
+(`docs/profile-v0.md` sections 7, 8 and 10). Dependencies, pinned exactly: `@meantjs/cli` 0.5.1 (wasm: `.did`
 to Contract) and `ajv` 8.18.0.
 
 ```sh

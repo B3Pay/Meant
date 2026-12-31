@@ -88,7 +88,18 @@ function fieldValue(field, renderer) {
 export function renderGeneric(model, renderer, { rawArguments = false, headingLevel = 1 } = {}) {
   const blocks = [`${"#".repeat(headingLevel)} ${escapeMarkdown(plainLabel(model.title, model.method))}`];
   if (model.sentence !== null) {
-    let paragraph = model.sentence.map((p) => ("lit" in p ? escapeMarkdown(oneLine(p.lit)) : fieldMarkdown(p.field, renderer))).join("").trim();
+    // Two values side by side are two code spans that touch, and touching fences are one backtick run: the first span
+    // would close inside the second value, and the rest of that value would be Markdown (section 12 rule 7). A space
+    // keeps them apart.
+    let paragraph = "";
+    let afterValue = false;
+    for (const p of model.sentence) {
+      const value = !("lit" in p);
+      if (value && afterValue) paragraph += " ";
+      paragraph += value ? fieldMarkdown(p.field, renderer) : escapeMarkdown(oneLine(p.lit));
+      afterValue = value;
+    }
+    paragraph = paragraph.trim();
     if (model.sentence[0] && "lit" in model.sentence[0]) paragraph = escapeLineStart(paragraph);
     if (paragraph !== "") blocks.push(paragraph);
   }

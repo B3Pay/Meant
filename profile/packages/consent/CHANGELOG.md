@@ -2,6 +2,17 @@
 
 The five Meant profile library packages (`@meantjs/profile`, `/format`, `/consent`, `/tools`, `/reconcile`) release together under one version and pin each other exactly; a version appears here even when this package did not change. Release steps: `docs/releasing.md` in the repository.
 
+## 0.11.0 — 2026-12-31
+
+- `guardSigner` and `guardAccount` refuse a request that names another owner than the signer (D-068): an EIP-3009
+  `from`, an EIP-2612 `owner` or a DAI `holder` that is not the signer's address. `GuardError` `E_GUARD_REFUSED`, with
+  the new violation `WRONG_OWNER` from both guards. Before, such a request was signed when its payee and amount fit:
+  no ordinary token accepts the signature, but it used up the budget.
+- The generic form puts one space between two values that sit side by side in a template (`Pay {a}{b}`, or
+  `{a}[{b}]` with the segment present). Their code spans touched, and touching fences are one backtick run, so a value
+  with a backtick closed the first span inside itself and the rest of it was Markdown: a link in the second value
+  rendered as a link. Templates with text between values render as before. The Rust crate does the same.
+
 ## 0.10.0 — 2026-12-04
 
 - Standing terms (D-067): `@meantjs/consent/policy`, a new subpath: `readPolicy`, `policyText`, `confirmPolicy`,

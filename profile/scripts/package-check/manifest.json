@@ -148,6 +148,7 @@
       "src/index.mjs",
       "src/input.mjs",
       "src/layer.mjs",
+      "src/pattern.mjs",
       "src/plan.mjs"
     ]
   },
