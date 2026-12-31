@@ -20,7 +20,7 @@
 //     replay_same_payload makes safe: an earlier attempt that executed answers Duplicate (already_done) within the
 //     window, and TooOld (retry_new, so a reconciliation) once the window has closed.
 //   - A reject with code 1, 2 or 3 proves the call did not execute; 4 and 5, and any reject from the management
-//     canister, are unknown outcomes (#8, recommended; open). A third answered unknown of an intent needs a
+//     canister, are unknown outcomes (spec 5.3, D-069). A third answered unknown of an intent needs a
 //     reconciliation, so a call that traps every time is not committed forever (#8, item 4).
 //   - A `call` that throws is treated as an unknown outcome before the error is passed on: it may have executed.
 //   - An update method without `idempotency` has no stamp, so nothing can make a second send safe or match the first in
@@ -32,7 +32,7 @@ import { COMMIT_TOOL, buildToolPlans, labelId, namesSets, relpathIds, toolDefini
 import { argTuple, displayArguments, displayValue, hex, readToolInput, withStamp } from "./input.mjs";
 
 const MANAGEMENT = "aaaaa-aa";
-/** Reject codes that prove the call did not execute (#8). */
+/** Reject codes that prove the call did not execute (spec 5.3, D-069). */
 const NOT_EXECUTED_CODES = new Set([1, 2, 3]);
 /** Answered unknown outcomes (reject 4 or 5) of one intent before a reconciliation is needed (#8, item 4). */
 const MAX_ANSWERED_UNKNOWN = 2;

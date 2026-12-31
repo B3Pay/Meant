@@ -131,7 +131,7 @@ test("the tool schema says the same: patterns, lengths, true or false", () => {
 });
 
 test("a pattern the layer does not run skips the method when the tools are made, with the reason", () => {
-  for (const [pattern, why] of [["(a+)+$", /repeats a group that repeats/], ["(", /not an ECMAScript regular expression/], ["(?=x)", /lookaround/], ["x".repeat(300), /longer than 256/]]) {
+  for (const [pattern, why] of [["(a+)+$", /repeats a group that repeats/], ["(", /not an ECMAScript regular expression/], ["(?=x)", /lookaround/], ["x".repeat(300), /longer than 256/], ["^[a-z]{5000}$", /more than 4096 states/]]) {
     const doc = structuredClone(RESOLVED);
     doc.methods.set_memo.args[0].fields.memo.tags.text.args.pattern = pattern;
     doc.methods.lone = { mode: "query", args: [{ candid: "text", tags: { text: tag({ pattern }) } }], results: [{ candid: "nat" }], tags: {} };
@@ -252,6 +252,41 @@ test("an outcome with default alone: every reply of a record or an empty result 
   const doc = structuredClone(RESOLVED);
   doc.methods.refresh.tags.outcome.args = { classes: { Ok: "success" } };
   assert.deepEqual(buildToolPlans(doc).skipped, [{ method: "refresh", reason: "outcome keys need a method with one result" }]);
+});
+
+test("a pattern runs in linear time: one that backtracks without a nested repeat reads 1 024 characters", () => {
+  // `^(?:a|aa)+$` passes the shape rules above, and the engine's backtracking takes exponential time on a text it fails
+  const doc = structuredClone(RESOLVED);
+  doc.methods.set_memo.args[0].fields.note.tags = { text: tag({ pattern: "^(?:a|aa)+$" }) };
+  const plan = buildToolPlans(doc).plans.get("prepare_set_memo");
+  const r = (note) => readToolInput(plan, { memo: "m", address: "bc1qxyz123", public: "true", note });
+  const asked = [];
+  const engine = RegExp.prototype.test;
+  RegExp.prototype.test = function (s) {
+    asked.push(String(s).length);
+    return engine.call(this, s);
+  };
+  let read;
+  try {
+    read = r("a".repeat(MAX_TEXT_CHARS));
+  } finally {
+    RegExp.prototype.test = engine;
+  }
+  assert.equal(read.value.note.length, MAX_TEXT_CHARS);
+  assert.ok(asked.some((n) => n <= 2), "the pattern ran, one character at a time");
+  assert.ok(asked.every((n) => n < MAX_TEXT_CHARS), "the engine never ran on the note");
+  assert.deepEqual(codes(r(`${"a".repeat(MAX_TEXT_CHARS - 1)}b`)), [["$args[0].note", "E_SYNTAX"]]);
+});
+
+test("a long max_len leaves a pattern fewer states: the work of one test stays within 4 096 states on 1 024 characters", () => {
+  const doc = structuredClone(RESOLVED);
+  const text = (max_len) => ({ mode: "query", args: [{ candid: "text", tags: { text: tag({ pattern: "^[a-z]{1,100}$", max_len }) } }], results: [{ candid: "nat" }], tags: {} });
+  doc.methods.one_page = text(MAX_TEXT_CHARS);
+  doc.methods.one_book = text(1_000_000);
+  const { plans: made, skipped: s } = buildToolPlans(doc);
+  assert.ok(made.has("one_page"));
+  assert.deepEqual(s.map((x) => x.method), ["one_book"]);
+  assert.match(s[0].reason, /^\(0\): the text pattern has \d+ states, more than the 4 a text of up to 1000000 characters allows$/);
 });
 
 test("a named text position: a value is what its pattern matches; other text is a name, or passed on as text", () => {

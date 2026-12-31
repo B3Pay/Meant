@@ -28,7 +28,7 @@ export interface GuardOptions {
 
 /**
  * A request the guard did not sign. `reasons` are in words, for the agent; `consent` is the request read, when one was;
- * `violations` name each rule broken by its code (guardAccount, and an unknown request from either guard).
+ * `violations` name each rule broken by its code (guardAccount; from either guard, an unknown request and WRONG_OWNER).
  */
 export declare class GuardError extends Error {
   constructor(code: string, message: string, details: { reasons: string[]; consent?: ReturnType<typeof eip712Consent> | null; violations?: Violation[] });

@@ -6,8 +6,8 @@
   ],
   "cli": {
     "name": "@meantjs/cli",
-    "version": "0.5.0",
-    "wasm_sha256": "6a0a6139a363501765ebf51c09128d0ac3bb16df2e57fe4f6cf636f53b30ea11"
+    "version": "0.5.1",
+    "wasm_sha256": "0dcfed5644d0311aca73af00045f02e5e25652c1854f7c4e4f7fcec1b9386a77"
   },
   "files": {
     "class.doc-attributes.json": {

@@ -146,6 +146,44 @@ test("a payment over the terms, or to another payee, is refused with its reasons
   }
 });
 
+test("a request that names another owner than the signer is refused, and does not use up the terms (D-068)", async () => {
+  const { signer, guarded } = setup();
+  const e = await refusal(guarded.signTypedData(authorization({ from: BOB })));
+  assert.equal(e.code, GUARD_CODES.REFUSED);
+  assert.deepEqual(e.violations.map((v) => v.code), ["WRONG_OWNER"]);
+  assert.match(e.reasons[0], /its from/);
+  assert.equal(signer.signed.length, 0);
+  await guarded.signTypedData(authorization({ from: ALICE.toLowerCase() }));
+  assert.equal(signer.signed.length, 1);
+
+  // The permits: EIP-2612's `owner` (USDC's) and DAI's `holder`.
+  const permit = (owner) => ({
+    domain: { name: "USDC", version: "2", chainId: SEPOLIA, verifyingContract: USDC_SEPOLIA },
+    types: { Permit: ["owner", "spender", "value", "nonce", "deadline"].map((name, i) => ({ name, type: i < 2 ? "address" : "uint256" })) },
+    primaryType: "Permit",
+    message: { owner, spender: PERMIT2, value: 1000n, nonce: 0n, deadline: 1793318600n },
+  });
+  const DAI = "0x6B175474E89094C44Da98b954EedeAC495271d0F";
+  const daiPermit = (holder) => ({
+    domain: { name: "Dai Stablecoin", version: "1", chainId: 1, verifyingContract: DAI },
+    types: { Permit: [["holder", "address"], ["spender", "address"], ["nonce", "uint256"], ["expiry", "uint256"], ["allowed", "bool"]].map(([name, type]) => ({ name, type })) },
+    primaryType: "Permit",
+    message: { holder, spender: PERMIT2, nonce: 0n, expiry: 1793318600n, allowed: true },
+  });
+  for (const [request, member, chainId, symbol, max_amount] of [[permit, "owner", SEPOLIA, "USDC", "0.02"], [daiPermit, "holder", 1, "DAI", "unlimited"]]) {
+    const wallet = { tokens: { USDC: { address: USDC_SEPOLIA, decimals: 6 }, DAI: { address: DAI, decimals: 18 } }, now: NOW };
+    const gate = termsGate();
+    gate.confirm(gate.propose(readTerms({ token: symbol, spender: PERMIT2, max_amount, expires_by: "never" }, wallet)));
+    const key = fakeSigner();
+    const guardedKey = guardSigner(key, { gate, wallet, chainId, forms: FORMS, now: () => NOW });
+    const refused = await refusal(guardedKey.signTypedData(request(BOB)));
+    assert.deepEqual(refused.violations?.map((v) => v.code), ["WRONG_OWNER"], refused.message);
+    assert.match(refused.message, new RegExp(`its ${member}`));
+    await guardedKey.signTypedData(request(ALICE));
+    assert.equal(key.signed.length, 1);
+  }
+});
+
 test("a request no profile reads is refused: another chain, a spender other than x402's proxy, an unknown message", async () => {
   for (const [label, request, code] of [
     ["the domain names Base, the signer signs for Base Sepolia", { ...payment(), domain: { name: "Permit2", chainId: 8453, verifyingContract: PERMIT2 } }, "E_DOMAIN"],

@@ -9,6 +9,7 @@ export declare const VIOLATIONS: {
   readonly UNKNOWN_REQUEST: "UNKNOWN_REQUEST";
   readonly AMBIGUOUS_REQUEST: "AMBIGUOUS_REQUEST";
   readonly NO_GRANT: "NO_GRANT";
+  readonly WRONG_OWNER: "WRONG_OWNER";
   readonly WRONG_TOKEN: "WRONG_TOKEN";
   readonly WRONG_PAYEE: "WRONG_PAYEE";
   readonly WRONG_SPENDER: "WRONG_SPENDER";

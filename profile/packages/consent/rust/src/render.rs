@@ -262,11 +262,24 @@ fn field_markdown(model: &Model<'_>, index: usize, renderer: &mut Renderer<'_>) 
 pub(crate) fn render_generic(model: &Model<'_>, renderer: &mut Renderer<'_>, heading_level: usize, raw_arguments: bool) -> Result<String> {
     let mut blocks = vec![format!("{} {}", "#".repeat(heading_level), escape_markdown(&plain_label(&model.title, model.method)))];
     if let Some(sentence) = &model.sentence {
+        // Two values side by side are two code spans that touch, and touching fences are one backtick run: the first span
+        // would close inside the second value, and the rest of that value would be Markdown (section 12 rule 7). A space
+        // keeps them apart.
         let mut paragraph = String::new();
+        let mut after_value = false;
         for part in sentence {
             match part {
-                SentencePart::Lit(t) => paragraph.push_str(&escape_markdown(&one_line(t))),
-                SentencePart::Field(i) => paragraph.push_str(&field_markdown(model, *i, renderer)?),
+                SentencePart::Lit(t) => {
+                    paragraph.push_str(&escape_markdown(&one_line(t)));
+                    after_value = false;
+                }
+                SentencePart::Field(i) => {
+                    if after_value {
+                        paragraph.push(' ');
+                    }
+                    paragraph.push_str(&field_markdown(model, *i, renderer)?);
+                    after_value = true;
+                }
             }
         }
         let mut paragraph = js_trim(&paragraph).to_string();

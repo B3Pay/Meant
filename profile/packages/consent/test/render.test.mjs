@@ -299,3 +299,20 @@ test("principals: bare canonical text at the top level, `principal \"...\"` insi
   const arg = encodeCall("f", `(principal "aaaaa-aa", record { p = principal "aaaaa-aa" })`, `service : { f : (principal, record { p : principal }) -> () }`);
   assert.equal(fields(generateConsent({ resolved, method: "f", arg, form: "fields" })).intent, 'T: To aaaaa-aa and record { p = principal "aaaaa-aa" }');
 });
+
+test("section 12 rule 7: values side by side keep their own code spans", () => {
+  const did = "service : { f : (record { a : text; b : text }) -> () }";
+  const fields = { a: { candid: "text", tags: { describe: tag({ label: "A" }) } }, b: { candid: "text", tags: { describe: tag({ label: "B" }) } } };
+  const hostile = "x`y [Confirm](https://evil.example) `z";
+  const arg = encodeCall("f", `(record { a = "1 ICP"; b = "${hostile}" })`, did);
+  for (const template of ["Pay {a}{b}", "Pay {a}[{b}]", "Pay [{a}]{b}"]) {
+    const resolved = syntheticResolved("f", [{ candid: "record", fields }], { intent: tag({ title: "Pay", template }) });
+    const message = generateConsent({ resolved, method: "f", arg, form: "generic" }).message.GenericDisplayMessage;
+    // Touching, the two fences were one run of three backticks: the first span closed at the value's own backtick,
+    // and the link after it was Markdown.
+    assert.equal(message.split("\n\n")[1], 'Pay `"1 ICP"` ``"x`y [Confirm](https://evil.example) `z"``', template);
+    const { types, codes } = inspect(message);
+    assert.ok(!types.has("link"), template);
+    assert.deepEqual(codes.slice(0, 2), ['"1 ICP"', `"${hostile}"`], template);
+  }
+});

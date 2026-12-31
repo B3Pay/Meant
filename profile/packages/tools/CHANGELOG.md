@@ -2,6 +2,19 @@
 
 The five Meant profile library packages (`@meantjs/profile`, `/format`, `/consent`, `/tools`, `/reconcile`) release together under one version and pin each other exactly; a version appears here even when this package did not change. Release steps: `docs/releasing.md` in the repository.
 
+## 0.11.0 — 2026-12-31
+
+- A `text.pattern` runs in linear time (D-050): `src/pattern.mjs` follows every way through the pattern at once, and
+  the engine only decides one code point at a time, so one test takes at most twice the pattern's states for each code
+  point of the text and one more. The shape rules let through patterns that the engine's backtracking takes
+  exponential or high polynomial time on, such as `^(a|aa)+$` and `^\w*\w*\w*\w*$`, so a few dozen characters of an
+  agent's input could hold the thread for seconds or longer.
+- A pattern whose counted repeats come to more than 4096 states, that has a group other than `( )`, `(?: )` and
+  `(?<name> )`, or that has more states than its text's limit allows within the work of 4096 states on 1024
+  characters, now skips its method with the reason. Every other pattern that ran before still runs with the same
+  answer, except an empty match inside a surrogate pair where `\B` holds, which V8 finds and the specification does
+  not try (`/\B/u.test("a\u{1F600}b")`).
+
 ## 0.10.0 — 2026-12-04
 
 No changes in this package.
