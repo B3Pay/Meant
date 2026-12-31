@@ -10,7 +10,10 @@
 //
 // It tries code point boundaries only, as the specification's `RegExpBuiltinExec` does with the `u` flag. V8 also
 // tries an empty match inside a surrogate pair, where `\B` holds: `/\B/u.test("a\u{1F600}b")` is true in V8, and false
-// here as in the specification. The tests (test/pattern.test.mjs) find no other answer that differs.
+// here as in the specification. V8 14.6 (Node 26) also misses an astral character that a class before `$` must match:
+// `/[^a]$/u.test("\u{1F600}")` is false there (nodejs/node issue 68197), and true here; a pattern with a leading `^`, as
+// every test of one character is, does not have that bug. The tests (test/pattern.test.mjs) find no other answer that
+// differs.
 //
 // It runs what the `u` flag accepts except back references and lookarounds, which are not regular, and groups other
 // than `( )`, `(?: )` and `(?<name> )`. A pattern outside that, or one whose counted repeats expand to more than

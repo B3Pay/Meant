@@ -13,7 +13,8 @@ The five Meant profile library packages (`@meantjs/profile`, `/format`, `/consen
   `(?<name> )`, or that has more states than its text's limit allows within the work of 4096 states on 1024
   characters, now skips its method with the reason. Every other pattern that ran before still runs with the same
   answer, except an empty match inside a surrogate pair where `\B` holds, which V8 finds and the specification does
-  not try (`/\B/u.test("a\u{1F600}b")`).
+  not try (`/\B/u.test("a\u{1F600}b")`), and except on Node 26, whose V8 misses an astral character that a class before
+  `$` must match (`/[^a]$/u.test("\u{1F600}")` is false there, nodejs/node issue 68197): the layer now matches it.
 
 ## 0.10.0 — 2026-12-04
 
