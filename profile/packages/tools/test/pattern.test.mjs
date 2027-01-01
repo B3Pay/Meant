@@ -21,6 +21,11 @@ function insidePair(pattern, text) {
   const k = new RegExp(pattern, "u").exec(text)?.index;
   return k > 0 && k < text.length && /[\uD800-\uDBFF]/u.test(text[k - 1]) && /[\uDC00-\uDFFF]/u.test(text[k]);
 }
+// V8 14.6 (Node 26) misses an astral code point that a class before `$` must match: `/[^a]$/u.test("😀")` is false there,
+// and true in V8 before it, in V8 15 and in the specification (nodejs/node issue 68197). Only an engine that has the bug
+// may differ, only by missing a match, and only on a pattern with `$` and a text with an astral code point.
+const MISSES_AT_END = !/[^a]$/u.test("😀");
+const missedAtEnd = (pattern, text, answer) => MISSES_AT_END && answer && pattern.includes("$") && /[\u{10000}-\u{10FFFF}]/u.test(text);
 const matcher = (pattern) => {
   const m = linearPattern(pattern);
   assert.ok(m.ok, `${pattern}: ${m.why}`);
@@ -30,7 +35,9 @@ function agrees(m, pattern, text) {
   const answer = m.test(text);
   const where = `${JSON.stringify(pattern)} on ${JSON.stringify(text)}`;
   assert.equal(answer, specified(pattern, text), where);
-  if (answer !== native(pattern, text)) assert.ok(insidePair(pattern, text), `${where}: V8 answers otherwise, not inside a surrogate pair`);
+  if (answer !== native(pattern, text)) {
+    assert.ok(insidePair(pattern, text) || missedAtEnd(pattern, text, answer), `${where}: V8 answers otherwise, not inside a surrogate pair`);
+  }
 }
 
 const TEXTS = ["", "a", "b", "ab", "ba", "aab", "abab", "aaaa", "A", "0", "1234", "_", "a1_b2", " ", "a b", "a-b", "-", "\n", "\r", "\u2028", "x\ny", "ab\n", "\na", "é", "aé", "😀", "a😀b", "😀😀", "\uD83D", "/", ".", "*", "\0", "\t", "]"];
@@ -117,6 +124,11 @@ test("the answer RegExp.prototype.test gives, on 5 000 random patterns and 40 ra
     }
   }
   assert.equal(compared, 200_000);
+});
+
+test("an astral code point before `$` is matched, also on an engine that misses it", () => {
+  for (const pattern of ["[^a]$", "[\\p{L}😀]$", "a[^a]$", "[^a]{1,3}$", "(?:x|[😀])$"]) assert.equal(matcher(pattern).test("a😀"), true, pattern);
+  assert.equal(matcher("[^😀]$").test("a😀"), false);
 });
 
 test("the engine is asked about one code point at a time, never about the text", () => {
